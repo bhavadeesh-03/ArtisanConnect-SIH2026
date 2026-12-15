@@ -1,0 +1,1486 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARTISAN ADMIN</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; }
+        .sidebar-transition { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 20px; }
+        
+        /* Premium Glossy/Glassmorphism Theme Classes */
+        .glossy-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.45) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.9);
+            border-left: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 10px 30px -10px rgba(215, 116, 49, 0.15), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+        }
+        .glossy-stat {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.6));
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-top: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 6px 20px -5px rgba(215, 116, 49, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.8);
+        }
+        .glossy-btn {
+            background: linear-gradient(180deg, #E5884B, #D77431);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-top: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 6px 15px -3px rgba(215, 116, 49, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+            text-shadow: 0 1px 1px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+        }
+        .glossy-btn:hover {
+            background: linear-gradient(180deg, #D77431, #BF5C1F);
+            box-shadow: 0 8px 20px -3px rgba(215, 116, 49, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+            transform: translateY(-1px);
+        }
+        .glossy-input {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.04);
+            backdrop-filter: blur(8px);
+            transition: all 0.2s ease;
+        }
+        .glossy-input:focus {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #D77431;
+            box-shadow: 0 0 0 4px rgba(215, 116, 49, 0.15), inset 0 1px 2px rgba(0,0,0,0.02);
+            outline: none;
+        }
+        .glossy-header {
+            background: rgba(255, 249, 240, 0.65);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // Utility Formatter
+        const formatCurrency = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val);
+        const formatNumber = (val) => new Intl.NumberFormat('en-IN').format(val);
+
+        const ThreeDotsIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.2" stroke="currentColor" className="w-6 h-6">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+            </svg>
+        );
+
+        const MenuItems = [
+            { id: 'dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
+            { id: 'artisans', label: 'Artisan Management', icon: 'fa-users' },
+            { id: 'product_verification', label: 'Product Verification', icon: 'fa-check-double' },
+            { id: 'physical_verification', label: 'Physical Verification', icon: 'fa-microscope' },
+            { id: 'qr_cert', label: 'Certified Artisans', icon: 'fa-qrcode' },
+            { id: 'products', label: 'Product Management', icon: 'fa-box' },
+            { id: 'orders', label: 'Order Management', icon: 'fa-shopping-cart' },
+            { id: 'buyers', label: 'Buyer Management', icon: 'fa-user-tie' },
+            { id: 'analytics', label: 'Analytics & Reports', icon: 'fa-chart-line' },
+            { id: 'marketing', label: 'Marketing Management', icon: 'fa-bullhorn' },
+            { id: 'notifications', label: 'Notifications', icon: 'fa-bell' }
+        ];
+
+        // Shared Mock Data
+        const productSalesData = [
+            { id: 'PRD-1029', name: 'Handwoven Cotton Saree', artisan: 'Lakshmi Devi', category: 'Handloom', units: 1420, sales: 4258580, status: 'Verified' },
+            { id: 'PRD-1031', name: 'Kantha Work Stole', artisan: 'Zohra Bibi', category: 'Textiles', units: 980, sales: 1176000, status: 'Verified' },
+            { id: 'PRD-1030', name: 'Jaipur Blue Pottery', artisan: 'Ramesh Kumar', category: 'Ceramics', units: 540, sales: 783000, status: 'Verified' },
+            { id: 'PRD-1033', name: 'Dhokra Brass Art', artisan: 'Suresh Singh', category: 'Metalwork', units: 410, sales: 902000, status: 'Verified' },
+            { id: 'PRD-1035', name: 'Bamboo Basket', artisan: 'Minati Das', category: 'Woodcraft', units: 15, sales: 7500, status: 'Verified' },
+            { id: 'PRD-1032', name: 'Terracotta Sculptures', artisan: 'Devji Prajapati', category: 'Pottery', units: 4, sales: 3400, status: 'Suspended' },
+            { id: 'PRD-1036', name: 'Jute Tote Bag', artisan: 'Kalyani Rao', category: 'Accessories', units: 0, sales: 0, status: 'Pending' }
+        ];
+
+        const yearlyAnalyticsData = {
+            '2026': { months: [1800000, 2100000, 2400000, 1900000, 2800000, 3100000, 2600000, 2900000, 3500000, 4200000, 3800000, 4800000], totalOrders: 14250, totalProducts: 38400, aov: 2520, yoy: '+24%' },
+            '2025': { months: [1400000, 1600000, 1900000, 1500000, 2100000, 2300000, 2000000, 2200000, 2700000, 3100000, 2800000, 3500000], totalOrders: 11500, totalProducts: 31200, aov: 2356, yoy: '+15%' },
+            '2024': { months: [1100000, 1200000, 1400000, 1200000, 1600000, 1800000, 1500000, 1700000, 2100000, 2400000, 2100000, 2700000], totalOrders: 9200, totalProducts: 25400, aov: 2260, yoy: '-' }
+        };
+
+        const artisanDetailsDB = {
+            'ART-101': {
+                id: 'ART-101', name: 'Lakshmi Devi', craft: 'Handloom Weaving', state: 'Telangana', status: 'Verified', suspendedUntil: null,
+                phone: '+91 98492-88X23', email: 'lakshmi.d@weavers.gov.in', address: '12-4, Pochampally Weavers Colony, Bhoodan Pochampally, Telangana 508284',
+                joinDate: '2022-04-12', totalProducts: 42, totalSold: 1420, revenue: 4258580, rating: 4.8, totalOrders: 1150,
+                mostSold: 'Pochampally Ikat Saree', leastSold: 'Cotton Handkerchief Set', image: 'https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?q=80&w=200&auto=format&fit=crop', details: 'Pochampally Ikat Master Weaver',
+                products: [
+                    { id: 'PRD-1029', name: 'Handwoven Cotton Saree', category: 'Handloom', img: 'https://images.unsplash.com/photo-1605814216349-f8c6eb53e020?q=80&w=300&auto=format&fit=crop', price: 2999, stock: 45, sold: 820, revenue: 2459180, rating: 4.9, status: 'Verified' },
+                    { id: 'PRD-1044', name: 'Silk Blend Ikat Dupatta', category: 'Apparel', img: 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?q=80&w=300&auto=format&fit=crop', price: 1450, stock: 120, sold: 600, revenue: 870000, rating: 4.7, status: 'Verified' },
+                    { id: 'PRD-1088', name: 'Cotton Handkerchief Set', category: 'Accessories', img: 'https://images.unsplash.com/photo-1590059371813-f43ce89c2ce3?q=80&w=300&auto=format&fit=crop', price: 250, stock: 30, sold: 0, revenue: 0, rating: 0, status: 'Pending' }
+                ],
+                activities: [
+                    { type: 'upload', icon: 'fa-cloud-arrow-up', text: 'Uploaded 5 new Ikat Sarees', time: '2 hours ago' },
+                    { type: 'order', icon: 'fa-truck-fast', text: 'Received bulk order #ORD-992 from GeM Portal', time: '1 day ago' },
+                    { type: 'verification', icon: 'fa-microscope', text: 'Silk Blend Dupatta approved by Regional Lab', time: '3 days ago' },
+                    { type: 'stock', icon: 'fa-boxes-stacked', text: 'Updated stock for Handwoven Cotton Saree (+20)', time: '1 week ago' }
+                ],
+                analytics: {
+                    monthlySales: [120, 150, 180, 140, 210, 250, 200, 220, 280, 310, 290, 350],
+                    monthlyRevenue: [350000, 400000, 480000, 390000, 520000, 610000, 550000, 590000, 720000, 850000, 790000, 950000],
+                    categorySales: [{label: 'Handloom', value: 75}, {label: 'Apparel', value: 20}, {label: 'Accessories', value: 5}]
+                }
+            },
+            'ART-102': { id: 'ART-102', name: 'Ramesh Kumar', craft: 'Blue Pottery', state: 'Rajasthan', status: 'Pending', suspendedUntil: null, phone: '+91 94140-XXXXX', joinDate: '2023-01-05', totalProducts: 18, totalSold: 540, revenue: 783000, image: 'https://images.unsplash.com/photo-1590059371813-f43ce89c2ce3?q=80&w=200&auto=format&fit=crop', details: 'Jaipur traditional ceramic glaze', products: [], activities: [], analytics: {} },
+            'ART-103': { id: 'ART-103', name: 'Zohra Bibi', craft: 'Kantha Embroidery', state: 'West Bengal', status: 'Verified', suspendedUntil: null, phone: '+91 98301-XXXXX', joinDate: '2021-11-20', totalProducts: 55, totalSold: 980, revenue: 1176000, image: 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?q=80&w=200&auto=format&fit=crop', details: 'Heritage needlework specialist', products: [], activities: [], analytics: {} },
+            'ART-104': { id: 'ART-104', name: 'Devji Prajapati', craft: 'Terracotta Sculpting', state: 'Gujarat', status: 'Suspended', suspendedUntil: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toISOString(), phone: '+91 99251-XXXXX', joinDate: '2024-02-15', totalProducts: 8, totalSold: 4, revenue: 3400, image: 'https://images.unsplash.com/photo-1610719875935-77983fb0821b?q=80&w=200&auto=format&fit=crop', details: 'Tribal clay artifact creator', products: [], activities: [], analytics: {} }
+        };
+
+        // NEW MODULES DATA
+        const physicalVerificationList = [
+            { 
+                id: 'PV-801', artisanId: 'ART-102', artisanName: 'Ramesh Kumar', craft: 'Jaipur Blue Pottery', location: 'Kot Jewar, Jaipur, Rajasthan', 
+                currentStage: 1, submittedDate: '2026-08-25', officer: 'D. Sharma (Inspector)', 
+                docs: [ { name: 'Aadhaar Card', verified: true }, { name: 'Artisan Pehchan Card', verified: true }, { name: 'Workshop Ownership Deed', verified: false }, { name: 'Electricity Bill', verified: true } ],
+                inspection: { visited: true, photosCount: 6, loomCount: 2, rawMaterialsVerified: true, remarks: 'Authentic quartz-feldspar ceramic kilns verified.' },
+                crossCheck: { giTagCompliant: true, committeeApproved: false }
+            },
+            { 
+                id: 'PV-802', artisanId: 'ART-103', artisanName: 'Zohra Bibi', craft: 'Kantha Embroidery', location: 'Bolpur, Birbhum, West Bengal', 
+                currentStage: 3, submittedDate: '2026-08-10', officer: 'M. Banerjee (Field Officer)', 
+                docs: [ { name: 'Aadhaar Card', verified: true }, { name: 'Artisan Pehchan Card', verified: true }, { name: 'Self-Help Group Certificate', verified: true }, { name: 'Bank Passbook', verified: true } ],
+                inspection: { visited: true, photosCount: 12, loomCount: 0, rawMaterialsVerified: true, remarks: 'Heritage stitch techniques demonstrated by group.' },
+                crossCheck: { giTagCompliant: true, committeeApproved: true }
+            },
+            { 
+                id: 'PV-803', artisanId: 'ART-105', artisanName: 'Suresh Singh', craft: 'Dhokra Brass Art', location: 'Bastar, Chhattisgarh', 
+                currentStage: 0, submittedDate: '2026-09-02', officer: 'Unassigned', 
+                docs: [ { name: 'Aadhaar Card', verified: true }, { name: 'Artisan Pehchan Card', verified: false }, { name: 'Workshop Registration', verified: false } ],
+                inspection: { visited: false, photosCount: 0, loomCount: 0, rawMaterialsVerified: false, remarks: 'Pending initial field scheduling.' },
+                crossCheck: { giTagCompliant: false, committeeApproved: false }
+            }
+        ];
+
+        const productVerificationList = [
+            { id: 'PV-201', product: 'Pochampally Silk Ikat Saree', artisan: 'Lakshmi Devi', lab: 'Central Silk Board Lab, Hyderabad', testType: 'Purity & Weave Density', date: '2026-08-28', status: 'Passed', certificate: 'CSB-HYD-9982' },
+            { id: 'PV-202', product: 'Traditional Ceramic Glaze Vase', artisan: 'Ramesh Kumar', lab: 'Ceramic Test Lab, Bikaner', testType: 'Lead & Cadmium Leach Test', date: '2026-09-01', status: 'In Lab', certificate: 'Pending' },
+            { id: 'PV-203', product: 'Bastar Lost Wax Bell Metal', artisan: 'Suresh Singh', lab: 'National Metallurgical Lab, Jamshedpur', testType: 'Brass/Bronze Alloy Ratio', date: '2026-09-05', status: 'Pending Review', certificate: 'NML-8812' }
+        ];
+
+        const qrCertificatesList = [
+            { id: 'QR-501', product: 'Handwoven Cotton Saree', artisan: 'Lakshmi Devi', batch: 'B-2026-09', issuedDate: '2026-08-15', totalScans: 840, giTag: 'GI-AP-092', blockchainHash: '0x8f2d...93b1' },
+            { id: 'QR-502', product: 'Jaipur Blue Pottery Vase', artisan: 'Ramesh Kumar', batch: 'B-2026-11', issuedDate: '2026-08-20', totalScans: 320, giTag: 'GI-RJ-044', blockchainHash: '0x3c7e...fa19' },
+            { id: 'QR-503', product: 'Kantha Work Stole', artisan: 'Zohra Bibi', batch: 'B-2026-12', issuedDate: '2026-08-29', totalScans: 195, giTag: 'GI-WB-019', blockchainHash: '0x1a8b...77dd' }
+        ];
+
+        const catalogProductsList = [
+            { id: 'PRD-1029', name: 'Handwoven Cotton Saree', artisan: 'Lakshmi Devi', category: 'Handloom', price: 2999, stock: 45, sold: 1420, giCertified: true, status: 'Active' },
+            { id: 'PRD-1031', name: 'Kantha Work Stole', artisan: 'Zohra Bibi', category: 'Textiles', price: 1200, stock: 85, sold: 980, giCertified: true, status: 'Active' },
+            { id: 'PRD-1030', name: 'Jaipur Blue Pottery Vase', artisan: 'Ramesh Kumar', category: 'Ceramics', price: 1450, stock: 12, sold: 540, giCertified: true, status: 'Low Stock' },
+            { id: 'PRD-1033', name: 'Dhokra Brass Elephant Figurine', artisan: 'Suresh Singh', category: 'Metalwork', price: 2200, stock: 24, sold: 410, giCertified: true, status: 'Active' },
+            { id: 'PRD-1035', name: 'Handcrafted Bamboo Storage Basket', artisan: 'Minati Das', category: 'Woodcraft', price: 500, stock: 0, sold: 15, giCertified: false, status: 'Out of Stock' }
+        ];
+
+        const orderManagementList = [
+            { id: 'ORD-9821', buyer: 'Ministry of Culture (Central Emporium)', artisan: 'Lakshmi Devi', itemsCount: 150, value: 450000, date: '2026-09-08', payment: 'Paid (GeM Escrow)', status: 'In Transit' },
+            { id: 'ORD-9822', buyer: 'FabIndia Corporate Retail', artisan: 'Zohra Bibi', itemsCount: 60, value: 72000, date: '2026-09-09', payment: 'Paid', status: 'Dispatched' },
+            { id: 'ORD-9823', buyer: 'Tribes India Procurement Cell', artisan: 'Suresh Singh', itemsCount: 40, value: 88000, date: '2026-09-10', payment: 'Processing', status: 'Pending Packaging' },
+            { id: 'ORD-9824', buyer: 'Crafts Council of India', artisan: 'Ramesh Kumar', itemsCount: 25, value: 36250, date: '2026-09-11', payment: 'Paid', status: 'Delivered' }
+        ];
+
+        const buyerManagementList = [
+            { id: 'BYR-01', org: 'GeM - Ministry of Culture', poc: 'Rajesh Varma (Procurement Officer)', email: 'r.varma@gem.gov.in', totalOrders: 42, totalSpent: 6250000, category: 'Government Department', tier: 'Platinum' },
+            { id: 'BYR-02', org: 'Central Cottage Industries Corp', poc: 'Sunita Mehra (Merchandising Head)', email: 's.mehra@cottage.gov.in', totalOrders: 28, totalSpent: 3840000, category: 'State Emporium', tier: 'Gold' },
+            { id: 'BYR-03', org: 'FabIndia Overseas Buying Office', poc: 'K. S. Narayanan', email: 'procurement@fabindia.com', totalOrders: 19, totalSpent: 2950000, category: 'Private Retailer', tier: 'Gold' }
+        ];
+
+        const marketingCampaignsList = [
+            { id: 'CMP-101', title: 'National Handloom Heritage Festival 2026', platform: 'GeM Spotlight & Doordarshan', budget: 'â‚¹1,50,000', impressions: '2.4M', clicks: '142K', salesGenerated: 'â‚¹34,20,000', status: 'Active' },
+            { id: 'CMP-102', title: 'GI Tagged Pottery & Terracotta Showcase', platform: 'Instagram & Facebook Ads', budget: 'â‚¹60,000', impressions: '820K', clicks: '48K', salesGenerated: 'â‚¹8,40,000', status: 'Active' },
+            { id: 'CMP-103', title: 'Diwali Corporate Gift Fair B2B', platform: 'LinkedIn & Direct Mailers', budget: 'â‚¹95,000', impressions: '310K', clicks: '29K', salesGenerated: 'â‚¹52,10,000', status: 'Scheduled' }
+        ];
+
+        const notificationsList = [
+            { id: 1, type: 'critical', title: 'Physical Inspection Due', time: '10 mins ago', desc: 'Inspection team report for Artisan Ramesh Kumar (Jaipur) is ready for committee Cross-Check.', icon: 'fa-microscope', color: 'text-amber-600 bg-amber-50' },
+            { id: 2, type: 'success', title: 'Bulk GeM Order Confirmed', time: '1 hour ago', desc: 'Order #ORD-9821 approved by Ministry of Culture for â‚¹4.5 Lakhs.', icon: 'fa-truck-fast', color: 'text-emerald-600 bg-emerald-50' },
+            { id: 3, type: 'alert', title: 'Lab Test Certificate Uploaded', time: '3 hours ago', desc: 'Silk Purity Certificate CSB-HYD-9982 generated for Lakshmi Devi.', icon: 'fa-file-shield', color: 'text-blue-600 bg-blue-50' },
+            { id: 4, type: 'warning', title: 'Low Inventory Alert', time: 'Yesterday', desc: 'Jaipur Blue Pottery Vase has dropped under 15 units threshold.', icon: 'fa-box-open', color: 'text-red-600 bg-red-50' }
+        ];
+
+        // 1. DASHBOARD VIEW (Original Preserved)
+        const DashboardView = () => (
+            <div className="space-y-6">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h2 className="text-3xl font-extrabold text-[#4A2411] drop-shadow-sm">Platform Control Centre</h2>
+                        <p className="text-sm font-medium text-[#8C5A41] mt-1">Government oversight and real-time welfare performance metrics.</p>
+                    </div>
+                    <span className="bg-emerald-100/80 backdrop-blur-sm text-emerald-800 border border-white/90 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase shadow-[0_4px_15px_rgba(16,185,129,0.2)]">System Live</span>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    {[
+                        { title: 'TOTAL ARTISANS', value: '12,540', color: 'text-[#D77431]', icon: 'fa-users' },
+                        { title: 'VERIFIED ARTISANS', value: '10,820', color: 'text-emerald-700', icon: 'fa-user-check' },
+                        { title: 'TOTAL PRODUCTS', value: '48,200', color: 'text-amber-600', icon: 'fa-box' },
+                        { title: 'VERIFIED PRODUCTS', value: '42,600', color: 'text-green-700', icon: 'fa-shield-check' },
+                        { title: 'PENDING VERIFICATION', value: '1,240', color: 'text-red-600', icon: 'fa-clock' },
+                        { title: 'TOTAL ORDERS', value: '8,420', color: 'text-rose-600', icon: 'fa-shopping-bag' },
+                        { title: 'TOTAL SALES', value: 'â‚¹2.4 Cr', color: 'text-yellow-700', icon: 'fa-indian-rupee-sign' }
+                    ].map((stat, idx) => (
+                        <div key={idx} className={`p-6 rounded-2xl glossy-stat flex items-center justify-between transition-transform hover:scale-[1.03]`}>
+                            <div>
+                                <p className="text-[11px] font-extrabold text-[#8C5A41] uppercase tracking-wider opacity-90">{stat.title}</p>
+                                <p className={`text-2xl font-black mt-1 ${stat.color}`}>{stat.value}</p>
+                            </div>
+                            <i className={`fa-solid ${stat.icon} text-3xl opacity-20 text-[#4A2411]`}></i>
+                        </div>
+                    ))}
+                </div>
+
+                <div className="pt-4">
+                    <h3 className="text-xl font-extrabold text-[#4A2411] drop-shadow-sm mb-4 border-b border-white/60 pb-2">Sales Performance Overview</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div className="p-5 rounded-2xl glossy-stat border-l-4 border-l-emerald-500 flex flex-col justify-between">
+                            <div>
+                                <p className="text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider">Most Sold Product</p>
+                                <p className="text-sm font-black text-[#4A2411] mt-1 leading-tight">Handwoven Cotton Saree</p>
+                            </div>
+                            <div className="mt-3 flex items-end justify-between">
+                                <span className="text-emerald-600 font-bold text-xs bg-emerald-50 px-2 py-1 rounded">1,420 Units</span>
+                                <i className="fa-solid fa-arrow-trend-up text-emerald-500 opacity-50 text-xl"></i>
+                            </div>
+                        </div>
+                        
+                        <div className="p-5 rounded-2xl glossy-stat border-l-4 border-l-red-400 flex flex-col justify-between">
+                            <div>
+                                <p className="text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider">Least Sold Product</p>
+                                <p className="text-sm font-black text-[#4A2411] mt-1 leading-tight">Terracotta Sculptures</p>
+                            </div>
+                            <div className="mt-3 flex items-end justify-between">
+                                <span className="text-red-600 font-bold text-xs bg-red-50 px-2 py-1 rounded">4 Units (Warning)</span>
+                                <i className="fa-solid fa-arrow-trend-down text-red-400 opacity-50 text-xl"></i>
+                            </div>
+                        </div>
+
+                        <div className="p-5 rounded-2xl glossy-stat border-l-4 border-l-[#D77431] flex flex-col justify-between">
+                            <div>
+                                <p className="text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider">Current Year Sales (2026)</p>
+                                <p className="text-xl font-black text-[#D77431] mt-1">{formatCurrency(35900000)}</p>
+                            </div>
+                            <div className="mt-3 flex items-end justify-between">
+                                <span className="text-[#8C5A41] font-bold text-xs bg-orange-50 px-2 py-1 rounded">+24% vs Last Year</span>
+                                <i className="fa-solid fa-chart-line text-[#D77431] opacity-50 text-xl"></i>
+                            </div>
+                        </div>
+
+                        <div className="p-5 rounded-2xl glossy-stat border-l-4 border-l-amber-500 flex flex-col justify-between">
+                            <div>
+                                <p className="text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider">Best Quarter (2026)</p>
+                                <p className="text-xl font-black text-amber-600 mt-1">Q4</p>
+                            </div>
+                            <div className="mt-3 flex items-end justify-between">
+                                <span className="text-[#8C5A41] font-bold text-xs bg-amber-50 px-2 py-1 rounded">{formatCurrency(11500000)}</span>
+                                <i className="fa-solid fa-trophy text-amber-500 opacity-50 text-xl"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // Shared function to get Most Saled artisans, ensuring single source of truth for both Sales Performance and Certified Artisans
+        const getMostSaledArtisans = () => {
+            let data = [...productSalesData];
+            // Current Most Saled ranking is based on b.units - a.units
+            data.sort((a, b) => b.units - a.units);
+            return data;
+        };
+
+        // 2. ARTISAN MANAGEMENT VIEW (Original Complete With Profile View Preserved)
+        const ArtisanManagementView = () => {
+            const [search, setSearch] = useState('');
+            const [viewMode, setViewMode] = useState('directory'); 
+            const [salesFilter, setSalesFilter] = useState('Most Sold');
+            const [timeFilter, setTimeFilter] = useState('All Time');
+            const [artisanStatuses, setArtisanStatuses] = useState({});
+            const [selectedArtisanId, setSelectedArtisanId] = useState(null);
+            const [productTab, setProductTab] = useState('All Products');
+            const [profileCategoryFilter, setProfileCategoryFilter] = useState('All');
+            const [profileDateFilter, setProfileDateFilter] = useState('All Time');
+
+            const artisans = Object.values(artisanDetailsDB);
+
+            const filteredSalesData = useMemo(() => {
+                let data = getMostSaledArtisans(); // Use the shared function as the base
+                if (search) data = data.filter(d => d.name.toLowerCase().includes(search.toLowerCase()) || d.artisan.toLowerCase().includes(search.toLowerCase()));
+                if (salesFilter === 'Least Sold') data.sort((a, b) => a.units - b.units);
+                // "Most Sold" is already sorted by getMostSaledArtisans()
+                return data;
+            }, [salesFilter, search, timeFilter]);
+
+            const getArtisanStatusInfo = (artisanId) => {
+                const baseArtisan = artisanDetailsDB[artisanId];
+                const record = artisanStatuses[artisanId] || { status: baseArtisan.status, suspendedUntil: baseArtisan.suspendedUntil };
+                
+                if (record.status === 'Suspended' && record.suspendedUntil) {
+                    const until = new Date(record.suspendedUntil);
+                    const now = new Date();
+                    if (now >= until) {
+                        return { status: 'Verified', daysLeft: null };
+                    } else {
+                        const daysLeft = Math.ceil((until - now) / (1000 * 60 * 60 * 24));
+                        return { status: 'Suspended', daysLeft };
+                    }
+                }
+                return { status: record.status, daysLeft: null };
+            };
+
+            const handleSuspend = (id) => {
+                const untilDate = new Date();
+                untilDate.setMonth(untilDate.getMonth() + 3);
+                setArtisanStatuses(prev => ({ ...prev, [id]: { status: 'Suspended', suspendedUntil: untilDate.toISOString() } }));
+            };
+
+            const handleBan = (id) => {
+                setArtisanStatuses(prev => ({ ...prev, [id]: { status: 'Banned', suspendedUntil: null } }));
+            };
+
+            const handleRestore = (id) => {
+                setArtisanStatuses(prev => ({ ...prev, [id]: { status: 'Verified', suspendedUntil: null } }));
+            };
+
+            const renderDetailedProfile = () => {
+                const artisan = artisanDetailsDB[selectedArtisanId];
+                if (!artisan) return null;
+
+                const { status: currentStatus, daysLeft } = getArtisanStatusInfo(artisan.id);
+                let filteredProducts = [...(artisan.products || [])];
+                if (profileCategoryFilter !== 'All') filteredProducts = filteredProducts.filter(p => p.category === profileCategoryFilter);
+                
+                if (productTab === 'Most Sold Products') {
+                    filteredProducts = filteredProducts.filter(p => p.sold > 0).sort((a, b) => b.sold - a.sold);
+                } else if (productTab === 'Least Sold Products') {
+                    filteredProducts = filteredProducts.filter(p => p.sold > 0).sort((a, b) => a.sold - b.sold);
+                } else if (productTab === 'Unsold Products') {
+                    filteredProducts = filteredProducts.filter(p => p.sold === 0);
+                }
+
+                const monthsLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                const maxMonthlySales = Math.max(...(artisan.analytics.monthlySales || [0]));
+                const maxMonthlyRev = Math.max(...(artisan.analytics.monthlyRevenue || [0]));
+                const maxProductSales = Math.max(...(artisan.products?.map(p => p.sold) || [0]));
+
+                return (
+                    <div className="space-y-6 fade-in pb-12">
+                        <div className="flex items-center gap-4">
+                            <button onClick={() => setSelectedArtisanId(null)} className="p-2.5 rounded-xl bg-white/50 border border-white/80 text-[#8C5A41] hover:text-[#D77431] hover:bg-white transition-all shadow-sm">
+                                <i className="fa-solid fa-arrow-left"></i>
+                            </button>
+                            <div>
+                                <h2 className="text-2xl font-extrabold text-[#4A2411] drop-shadow-sm">Artisan Profile Overview</h2>
+                                <p className="text-sm font-medium text-[#8C5A41]">Detailed performance and activity dashboard.</p>
+                            </div>
+                        </div>
+
+                        <div className="glossy-card rounded-2xl p-6 md:p-8 flex flex-col md:flex-row gap-8 items-start">
+                            <img src={artisan.image} alt={artisan.name} className="w-32 h-32 rounded-2xl object-cover border-4 border-white shadow-md" />
+                            <div className="flex-1 w-full">
+                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+                                    <div>
+                                        <h3 className="text-3xl font-black text-[#4A2411]">{artisan.name}</h3>
+                                        <span className="text-sm font-bold text-[#D77431] bg-orange-50 px-2.5 py-1 rounded border border-orange-100">{artisan.id}</span>
+                                    </div>
+                                    <div className="flex flex-col items-end gap-3">
+                                        <span className={`px-4 py-1.5 rounded-full text-xs font-bold border border-white/60 shadow-sm ${currentStatus === 'Verified' ? 'bg-emerald-100/80 text-emerald-800' : currentStatus === 'Pending' ? 'bg-amber-100/80 text-amber-800' : 'bg-red-100/80 text-red-800'}`}>
+                                            <i className={`fa-solid ${currentStatus === 'Verified' ? 'fa-check-circle' : currentStatus === 'Pending' ? 'fa-clock' : 'fa-circle-xmark'} mr-1`}></i> 
+                                            {currentStatus === 'Suspended' ? `Suspended (${daysLeft} Days Left)` : currentStatus}
+                                        </span>
+                                        
+                                        <div className="flex gap-2">
+                                            {currentStatus !== 'Suspended' && (
+                                                <button onClick={() => handleSuspend(artisan.id)} className="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors shadow-sm">
+                                                    <i className="fa-solid fa-pause mr-1"></i> Suspend (3 Mo)
+                                                </button>
+                                            )}
+                                            {currentStatus !== 'Banned' && (
+                                                <button onClick={() => handleBan(artisan.id)} className="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors shadow-sm">
+                                                    <i className="fa-solid fa-ban mr-1"></i> Ban Artisan
+                                                </button>
+                                            )}
+                                            {(currentStatus === 'Suspended' || currentStatus === 'Banned') && (
+                                                <button onClick={() => handleRestore(artisan.id)} className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors shadow-sm">
+                                                    <i className="fa-solid fa-rotate-left mr-1"></i> Restore Access
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm bg-white/40 p-4 rounded-xl border border-white/60">
+                                    <div><p className="text-[10px] font-extrabold text-[#8C5A41] uppercase">Craft Category</p><p className="font-bold text-[#4A2411]">{artisan.craft}</p></div>
+                                    <div><p className="text-[10px] font-extrabold text-[#8C5A41] uppercase">Registration Date</p><p className="font-bold text-[#4A2411]">{artisan.joinDate}</p></div>
+                                    <div><p className="text-[10px] font-extrabold text-[#8C5A41] uppercase">Mobile Number</p><p className="font-bold text-[#4A2411]">{artisan.phone || 'N/A'}</p></div>
+                                    <div><p className="text-[10px] font-extrabold text-[#8C5A41] uppercase">Email</p><p className="font-bold text-[#4A2411]">{artisan.email || 'N/A'}</p></div>
+                                    <div className="lg:col-span-2"><p className="text-[10px] font-extrabold text-[#8C5A41] uppercase">Address</p><p className="font-bold text-[#4A2411] truncate">{artisan.address || artisan.state}</p></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 className="text-lg font-black text-[#4A2411] mb-4">Performance Summary</h4>
+                            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+                                {[
+                                    { title: 'Products Uploaded', value: artisan.totalProducts, color: 'text-[#4A2411]' },
+                                    { title: 'Total Sold', value: formatNumber(artisan.totalSold), color: 'text-[#D77431]' },
+                                    { title: 'Total Revenue', value: formatCurrency(artisan.revenue), color: 'text-emerald-600' },
+                                    { title: 'Total Orders', value: formatNumber(artisan.totalOrders), color: 'text-amber-600' },
+                                    { title: 'Avg Rating', value: `${artisan.rating} â˜…`, color: 'text-yellow-600' },
+                                    { title: 'Most Sold', value: artisan.mostSold || 'N/A', color: 'text-[#4A2411]', small: true },
+                                    { title: 'Least Sold', value: artisan.leastSold || 'N/A', color: 'text-red-600', small: true }
+                                ].map((stat, idx) => (
+                                    <div key={idx} className="p-4 rounded-xl glossy-stat flex flex-col justify-center text-center">
+                                        <p className="text-[9px] font-extrabold text-[#8C5A41] uppercase tracking-wider mb-1 line-clamp-1">{stat.title}</p>
+                                        <p className={`${stat.small ? 'text-xs leading-tight' : 'text-xl'} font-black ${stat.color} line-clamp-2`}>{stat.value}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        {artisan.analytics?.monthlySales && (
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div className="glossy-card p-5 rounded-2xl">
+                                    <h4 className="text-sm font-black text-[#4A2411] mb-4 border-b border-white/50 pb-2">Monthly Sales Volume</h4>
+                                    <div className="flex h-40 items-end gap-1.5 sm:gap-2 mt-2">
+                                        {artisan.analytics.monthlySales.map((val, idx) => (
+                                            <div key={idx} className="flex-1 flex flex-col items-center group relative h-full justify-end">
+                                                <div className="opacity-0 group-hover:opacity-100 absolute -top-8 bg-[#4A2411] text-white px-2 py-1 rounded shadow-lg text-[10px] font-bold transition-opacity whitespace-nowrap z-10">{val} Units</div>
+                                                <div className="w-full bg-gradient-to-t from-blue-400 to-blue-500 rounded-t-sm chart-bar transition-all duration-500" style={{height: `${Math.max((val/maxMonthlySales)*100, 5)}%`}}></div>
+                                                <span className="text-[9px] font-bold text-[#8C5A41] mt-2">{monthsLabels[idx]}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="glossy-card p-5 rounded-2xl">
+                                    <h4 className="text-sm font-black text-[#4A2411] mb-4 border-b border-white/50 pb-2">Monthly Revenue</h4>
+                                    <div className="flex h-40 items-end gap-1.5 sm:gap-2 mt-2">
+                                        {artisan.analytics.monthlyRevenue.map((val, idx) => (
+                                            <div key={idx} className="flex-1 flex flex-col items-center group relative h-full justify-end">
+                                                <div className="opacity-0 group-hover:opacity-100 absolute -top-8 bg-[#4A2411] text-white px-2 py-1 rounded shadow-lg text-[10px] font-bold transition-opacity whitespace-nowrap z-10">{formatCurrency(val)}</div>
+                                                <div className="w-full bg-gradient-to-t from-emerald-400 to-emerald-500 rounded-t-sm chart-bar transition-all duration-500" style={{height: `${Math.max((val/maxMonthlyRev)*100, 5)}%`}}></div>
+                                                <span className="text-[9px] font-bold text-[#8C5A41] mt-2">{monthsLabels[idx]}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                
+                                <div className="glossy-card p-5 rounded-2xl">
+                                    <h4 className="text-sm font-black text-[#4A2411] mb-4 border-b border-white/50 pb-2">Product Performance Comparison (Units Sold)</h4>
+                                    <div className="flex flex-col space-y-3 mt-2 h-40 justify-center">
+                                        {artisan.products?.map((p, idx) => (
+                                            <div key={idx} className="w-full">
+                                                <div className="flex justify-between text-[10px] font-extrabold text-[#4A2411] mb-1">
+                                                    <span className="truncate pr-2">{p.name}</span>
+                                                    <span className="text-[#D77431]">{p.sold}</span>
+                                                </div>
+                                                <div className="w-full bg-white/60 rounded-full h-2.5 shadow-inner border border-white">
+                                                    <div className="h-2.5 rounded-full shadow-sm bg-gradient-to-r from-[#E5884B] to-[#D77431]" style={{width: `${Math.max((p.sold/maxProductSales)*100, 2)}%`}}></div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="glossy-card p-5 rounded-2xl">
+                                        <h4 className="text-sm font-black text-[#4A2411] mb-4 border-b border-white/50 pb-2">Category Split</h4>
+                                        <div className="space-y-3">
+                                            {artisan.analytics.categorySales?.map((cat, i) => (
+                                                <div key={i}>
+                                                    <div className="flex justify-between text-[10px] font-extrabold text-[#6A3214] mb-1"><span>{cat.label}</span><span>{cat.value}%</span></div>
+                                                    <div className="w-full bg-white/60 h-2 rounded-full shadow-inner"><div className="bg-amber-500 h-2 rounded-full" style={{width: `${cat.value}%`}}></div></div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="glossy-card p-5 rounded-2xl overflow-y-auto custom-scrollbar h-52">
+                                        <h4 className="text-sm font-black text-[#4A2411] mb-3 border-b border-white/50 pb-2 sticky top-0 bg-white/50 backdrop-blur-md">Recent Activity</h4>
+                                        <div className="space-y-4">
+                                            {artisan.activities?.map((act, idx) => (
+                                                <div key={idx} className="flex gap-3">
+                                                    <div className="w-6 h-6 rounded-full bg-white border border-white shadow-sm flex items-center justify-center flex-shrink-0 mt-0.5">
+                                                        <i className={`fa-solid ${act.icon} text-[10px] text-[#D77431]`}></i>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs font-bold text-[#4A2411] leading-tight">{act.text}</p>
+                                                        <p className="text-[9px] font-extrabold text-[#8C5A41] mt-0.5 uppercase">{act.time}</p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <div className="pt-4">
+                            <h4 className="text-lg font-black text-[#4A2411] mb-4">Product Overview</h4>
+                            
+                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white/30 p-3 rounded-xl border border-white/60 mb-4">
+                                <div className="flex bg-white/50 rounded-lg p-1 border border-white/80 shadow-inner w-full md:w-auto overflow-x-auto">
+                                    {['All Products', 'Most Sold Products', 'Least Sold Products', 'Unsold Products'].map(tab => (
+                                        <button 
+                                            key={tab} onClick={() => setProductTab(tab)}
+                                            className={`px-4 py-1.5 rounded-md text-[11px] font-bold whitespace-nowrap transition-all ${productTab === tab ? 'bg-[#D77431] text-white shadow-md' : 'text-[#8C5A41] hover:bg-white/40'}`}
+                                        >
+                                            {tab}
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="flex gap-2">
+                                    <select value={profileCategoryFilter} onChange={e => setProfileCategoryFilter(e.target.value)} className="bg-white/80 border border-white/90 text-[#4A2411] text-xs font-bold py-1.5 px-3 rounded-lg shadow-sm outline-none">
+                                        <option value="All">All Categories</option>
+                                        <option value="Handloom">Handloom</option>
+                                        <option value="Apparel">Apparel</option>
+                                        <option value="Accessories">Accessories</option>
+                                    </select>
+                                    <select value={profileDateFilter} onChange={e => setProfileDateFilter(e.target.value)} className="bg-white/80 border border-white/90 text-[#4A2411] text-xs font-bold py-1.5 px-3 rounded-lg shadow-sm outline-none">
+                                        <option>All Time</option>
+                                        <option>This Year</option>
+                                        <option>This Quarter</option>
+                                        <option>This Month</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="glossy-card rounded-2xl overflow-hidden">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left border-collapse min-w-[900px]">
+                                        <thead>
+                                            <tr className="bg-white/40 border-b border-white/60 text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider backdrop-blur-sm">
+                                                <th className="p-4">Product Detail</th>
+                                                <th className="p-4">Category</th>
+                                                <th className="p-4 text-right">Price</th>
+                                                <th className="p-4 text-right">Stock</th>
+                                                <th className="p-4 text-right">Units Sold</th>
+                                                <th className="p-4 text-right">Revenue</th>
+                                                <th className="p-4 text-center">Rating</th>
+                                                <th className="p-4 text-center">Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-white/40 text-sm">
+                                            {filteredProducts.length === 0 ? (
+                                                <tr><td colSpan="8" className="p-8 text-center text-[#8C5A41] font-bold"><i className="fa-solid fa-box-open opacity-30 text-3xl mb-2 block"></i> No products found in this category.</td></tr>
+                                            ) : filteredProducts.map((p) => (
+                                                <tr key={p.id} className="hover:bg-white/50 transition-colors">
+                                                    <td className="p-4 flex items-center gap-3">
+                                                        <img src={p.img} className="w-10 h-10 rounded border border-white shadow-sm object-cover" />
+                                                        <div>
+                                                            <span className="font-bold text-[#4A2411] block text-xs">{p.name}</span>
+                                                            <span className="text-[10px] font-semibold text-[#8C5A41]">{p.id}</span>
+                                                        </div>
+                                                    </td>
+                                                    <td className="p-4 text-[#6A3214] font-semibold text-xs">{p.category}</td>
+                                                    <td className="p-4 text-right font-black text-[#D77431] text-xs">{formatCurrency(p.price)}</td>
+                                                    <td className="p-4 text-right font-bold text-[#4A2411] text-xs">{p.stock}</td>
+                                                    <td className="p-4 text-right font-black text-emerald-600 text-xs">{p.sold}</td>
+                                                    <td className="p-4 text-right font-black text-[#4A2411] text-xs">{formatCurrency(p.revenue)}</td>
+                                                    <td className="p-4 text-center text-yellow-600 font-bold text-xs">{p.rating > 0 ? `${p.rating} â˜…` : '-'}</td>
+                                                    <td className="p-4 text-center">
+                                                        <span className={`px-2 py-1 rounded text-[9px] font-bold border border-white/60 shadow-sm ${p.status === 'Verified' ? 'bg-emerald-100/80 text-emerald-800' : 'bg-amber-100/80 text-amber-800'}`}>
+                                                            {p.status}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            return (
+                <div className="space-y-6">
+                    {!selectedArtisanId && (
+                        <>
+                            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 fade-in">
+                                <h2 className="text-2xl font-extrabold text-[#4A2411] drop-shadow-sm">Artisan Management</h2>
+                                <div className="flex gap-2 w-full sm:w-auto">
+                                    <input 
+                                        type="text" 
+                                        placeholder={viewMode === 'directory' ? "Search by name, ID or craft..." : "Search products or artisans..."}
+                                        value={search}
+                                        onChange={(e) => setSearch(e.target.value)}
+                                        className="px-4 py-2.5 glossy-input rounded-xl text-sm w-full sm:w-64 text-[#4A2411] font-medium"
+                                    />
+                                    <button className="glossy-btn text-white px-5 py-2.5 rounded-xl text-sm font-bold">Search</button>
+                                </div>
+                            </div>
+
+                            <div className="flex bg-white/40 p-1 rounded-xl w-fit border border-white/60 shadow-sm backdrop-blur-sm fade-in">
+                                <button 
+                                    onClick={() => setViewMode('directory')}
+                                    className={`px-6 py-2 rounded-lg text-sm font-bold transition-all ${viewMode === 'directory' ? 'bg-white shadow-sm text-[#D77431]' : 'text-[#8C5A41] hover:text-[#4A2411]'}`}
+                                >
+                                    <i className="fa-solid fa-address-book mr-2"></i> Artisan Directory
+                                </button>
+                                <button 
+                                    onClick={() => setViewMode('sales')}
+                                    className={`px-6 py-2 rounded-lg text-sm font-bold transition-all ${viewMode === 'sales' ? 'bg-white shadow-sm text-[#D77431]' : 'text-[#8C5A41] hover:text-[#4A2411]'}`}
+                                >
+                                    <i className="fa-solid fa-chart-simple mr-2"></i> Sales Performance
+                                </button>
+                            </div>
+                        </>
+                    )}
+
+                    {selectedArtisanId ? (
+                        renderDetailedProfile()
+                    ) : viewMode === 'directory' ? (
+                        <div className="glossy-card rounded-2xl overflow-hidden mt-2 fade-in">
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left border-collapse min-w-[1000px]">
+                                    <thead>
+                                        <tr className="bg-white/40 border-b border-white/60 text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider backdrop-blur-sm">
+                                            <th className="p-4">Artisan Profile</th>
+                                            <th className="p-4">Craft & Location</th>
+                                            <th className="p-4 text-center">Join Date</th>
+                                            <th className="p-4 text-right">Products</th>
+                                            <th className="p-4 text-right">Total Sales</th>
+                                            <th className="p-4 text-center">Status</th>
+                                            <th className="p-4 text-right">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-white/40 text-sm">
+                                        {artisans.filter(a => a.name.toLowerCase().includes(search.toLowerCase()) || a.craft.toLowerCase().includes(search.toLowerCase()) || a.id.toLowerCase().includes(search.toLowerCase())).map((art) => {
+                                            const { status: currentStatus, daysLeft } = getArtisanStatusInfo(art.id);
+                                            return (
+                                                <tr key={art.id} className="hover:bg-white/50 transition-colors">
+                                                    <td className="p-4">
+                                                        <div className="flex items-center gap-3">
+                                                            <img src={art.image} alt={art.name} className="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" />
+                                                            <div>
+                                                                <span className="font-bold text-[#4A2411] block leading-tight">{art.name}</span>
+                                                                <span className="text-[10px] font-semibold text-[#8C5A41]">{art.id}</span>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="p-4 text-[#6A3214]">
+                                                        <span className="font-bold text-xs block">{art.craft}</span>
+                                                        <span className="text-[10px] font-medium text-[#8C5A41]"><i className="fa-solid fa-location-dot text-[#D77431]/70 mr-1"></i>{art.state}</span>
+                                                    </td>
+                                                    <td className="p-4 text-center text-xs font-bold text-[#4A2411]">{art.joinDate}</td>
+                                                    <td className="p-4 text-right font-black text-[#4A2411] text-xs">{art.totalProducts}</td>
+                                                    <td className="p-4 text-right font-black text-[#D77431] text-xs">{formatCurrency(art.revenue)}</td>
+                                                    <td className="p-4 text-center">
+                                                        <span className={`px-2.5 py-1 rounded-full text-[9px] font-bold border border-white/60 shadow-sm ${currentStatus === 'Verified' ? 'bg-emerald-100/80 text-emerald-800' : currentStatus === 'Pending' ? 'bg-amber-100/80 text-amber-800' : 'bg-red-100/80 text-red-800'}`}>
+                                                            {currentStatus === 'Suspended' ? `Suspended (${daysLeft} Days)` : currentStatus}
+                                                        </span>
+                                                    </td>
+                                                    <td className="p-4 text-right">
+                                                        <button 
+                                                            onClick={() => setSelectedArtisanId(art.id)}
+                                                            className="bg-white/80 hover:bg-[#D77431] text-[#D77431] hover:text-white border border-[#D77431]/30 px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm transition-colors"
+                                                        >
+                                                            View Details
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="space-y-4 fade-in">
+                            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white/30 p-4 rounded-xl border border-white/60">
+                                <div className="flex bg-white/50 rounded-lg p-1 border border-white/80 shadow-inner w-full sm:w-auto overflow-x-auto">
+                                    {['All Goods', 'Most Sold', 'Least Sold'].map(f => (
+                                        <button 
+                                            key={f} onClick={() => setSalesFilter(f)}
+                                            className={`px-5 py-1.5 rounded-md text-sm font-bold whitespace-nowrap transition-all ${salesFilter === f ? 'bg-[#D77431] text-white shadow-md' : 'text-[#8C5A41] hover:bg-white/40'}`}
+                                        >
+                                            {f}
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="flex items-center gap-2 text-sm">
+                                    <span className="font-extrabold text-[#8C5A41]"><i className="fa-regular fa-clock mr-1"></i> Period:</span>
+                                    <select 
+                                        value={timeFilter} onChange={(e) => setTimeFilter(e.target.value)}
+                                        className="bg-white/80 border border-white/90 text-[#4A2411] font-bold py-1.5 px-3 rounded-lg shadow-sm outline-none focus:ring-2 focus:ring-[#D77431]/30"
+                                    >
+                                        <option>All Time</option><option>This Year</option><option>This Quarter</option><option>This Month</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="glossy-card rounded-2xl overflow-hidden mt-2">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left border-collapse min-w-[900px]">
+                                        <thead>
+                                            <tr className="bg-white/40 border-b border-white/60 text-[11px] font-extrabold text-[#8C5A41] uppercase tracking-wider backdrop-blur-sm">
+                                                <th className="p-5">Product Name</th>
+                                                <th className="p-5">Artisan Name</th>
+                                                <th className="p-5">Category</th>
+                                                <th className="p-5 text-right">Units Sold</th>
+                                                <th className="p-5 text-right">Total Sales</th>
+                                                <th className="p-5 text-center">Verification Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-white/40 text-sm">
+                                            {filteredSalesData.length === 0 ? (
+                                                <tr><td colSpan="6" className="p-12 text-center text-[#8C5A41]"><i className="fa-solid fa-box-open text-4xl opacity-30 mb-3"></i><p className="font-bold">No products match your criteria.</p></td></tr>
+                                            ) : filteredSalesData.map((prod) => (
+                                                <tr key={prod.id} className={`hover:bg-white/50 transition-colors ${salesFilter === 'Least Sold' && prod.units < 10 ? 'bg-red-50/30' : ''}`}>
+                                                    <td className="p-5"><span className="font-black text-[#4A2411]">{prod.name}</span><span className="block text-xs font-semibold text-[#8C5A41] mt-0.5">{prod.id}</span></td>
+                                                    <td className="p-5 text-[#6A3214] font-bold"><i className="fa-solid fa-user-pen text-[10px] mr-2 text-[#D77431]/70"></i>{prod.artisan}</td>
+                                                    <td className="p-5 text-[#8C5A41] font-medium">{prod.category}</td>
+                                                    <td className="p-5 text-right"><span className={`font-black text-lg ${prod.units < 10 ? 'text-red-600' : 'text-[#4A2411]'}`}>{formatNumber(prod.units)}</span>{prod.units < 10 && <span className="block text-[9px] text-red-500 font-bold uppercase mt-1">Low Performance</span>}</td>
+                                                    <td className="p-5 text-right font-black text-[#D77431]">{formatCurrency(prod.sales)}</td>
+                                                    <td className="p-5 text-center"><span className={`inline-block px-3 py-1.5 rounded-full text-[10px] font-bold border border-white/60 shadow-sm ${prod.status === 'Verified' ? 'bg-emerald-100/80 text-emerald-800' : prod.status === 'Pending' ? 'bg-amber-100/80 text-amber-800' : 'bg-red-100/80 text-red-800'}`}>{prod.status}</span></td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        // 3. PRODUCT VERIFICATION VIEW (Interactive with Mock Data)
+        const ProductVerificationView = () => {
+            const [verifications, setVerifications] = useState(productVerificationList);
+            const [filter, setFilter] = useState('All');
+
+            const handleStatusChange = (id, newStatus) => {
+                setVerifications(prev => prev.map(item => item.id === id ? { ...item, status: newStatus } : item));
+            };
+
+            const filteredData = verifications.filter(v => filter === 'All' || v.status === filter);
+
+            return (
+                <div className="space-y-6 fade-in">
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <h2 className="text-2xl font-extrabold text-[#4A2411]">Product Lab Verification</h2>
+                            <p className="text-sm font-medium text-[#8C5A41] mt-0.5">Authorized Textile & Craft Laboratories Authenticity Checks.</p>
+                        </div>
+                        <div className="flex gap-2">
+                            {['All', 'Passed', 'In Lab', 'Pending Review'].map(st => (
+                                <button key={st} onClick={() => setFilter(st)} className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${filter === st ? 'bg-[#D77431] text-white shadow-sm' : 'bg-white/50 text-[#8C5A41] hover:bg-white'}`}>{st}</button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="glossy-card rounded-2xl overflow-hidden">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-white/40 border-b border-white/60 text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider">
+                                    <th className="p-4">Test ID & Product</th>
+                                    <th className="p-4">Artisan</th>
+                                    <th className="p-4">Assigned Lab & Test</th>
+                                    <th className="p-4 text-center">Status</th>
+                                    <th className="p-4 text-right">Certificate</th>
+                                    <th className="p-4 text-center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-white/40 text-sm">
+                                {filteredData.map(item => (
+                                    <tr key={item.id} className="hover:bg-white/40 transition-colors">
+                                        <td className="p-4">
+                                            <span className="font-bold text-[#4A2411] block">{item.product}</span>
+                                            <span className="text-[10px] font-extrabold text-[#D77431]">{item.id} â€¢ {item.date}</span>
+                                        </td>
+                                        <td className="p-4 font-bold text-[#6A3214]">{item.artisan}</td>
+                                        <td className="p-4">
+                                            <span className="font-bold text-xs text-[#4A2411] block">{item.lab}</span>
+                                            <span className="text-[10px] font-medium text-[#8C5A41]">{item.testType}</span>
+                                        </td>
+                                        <td className="p-4 text-center">
+                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${item.status === 'Passed' ? 'bg-emerald-100 text-emerald-800' : item.status === 'In Lab' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-800'}`}>{item.status}</span>
+                                        </td>
+                                        <td className="p-4 text-right font-mono text-xs font-bold text-[#8C5A41]">{item.certificate}</td>
+                                        <td className="p-4 text-center">
+                                            {item.status !== 'Passed' ? (
+                                                <button onClick={() => handleStatusChange(item.id, 'Passed')} className="glossy-btn text-white px-3 py-1 rounded-lg text-xs font-bold shadow-sm">Pass Lab Test</button>
+                                            ) : (
+                                                <span className="text-emerald-600 font-bold text-xs"><i className="fa-solid fa-circle-check mr-1"></i>GI Valid</span>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        // 4. PHYSICAL VERIFICATION VIEW (Full Workflow: Submit â†’ Verify Documents â†’ Physical Inspection â†’ Cross-Check â†’ Approve/Reject)
+        const PhysicalVerificationView = () => {
+            const [list, setList] = useState(physicalVerificationList);
+            const [selectedId, setSelectedId] = useState(null);
+
+            const activeItem = list.find(l => l.id === selectedId);
+            const workflowSteps = ['Submit', 'Verify Documents', 'Physical Inspection', 'Cross-Check', 'Approve/Reject'];
+
+            const handleStageUpdate = (id, newStage) => {
+                setList(prev => prev.map(item => item.id === id ? { ...item, currentStage: newStage } : item));
+            };
+
+            const handleFinalDecision = (id, approved) => {
+                setList(prev => prev.map(item => item.id === id ? { ...item, currentStage: approved ? 5 : 0 } : item));
+            };
+
+            if (selectedId && activeItem) {
+                return (
+                    <div className="space-y-6 fade-in pb-12">
+                        <div className="flex items-center gap-4">
+                            <button onClick={() => setSelectedId(null)} className="p-2.5 rounded-xl bg-white/50 border border-white/80 text-[#8C5A41] hover:text-[#D77431] hover:bg-white transition-all shadow-sm">
+                                <i className="fa-solid fa-arrow-left"></i>
+                            </button>
+                            <div>
+                                <h2 className="text-2xl font-extrabold text-[#4A2411]">Physical Verification Pipeline</h2>
+                                <p className="text-sm font-medium text-[#8C5A41]">Artisan: {activeItem.artisanName} ({activeItem.craft})</p>
+                            </div>
+                        </div>
+
+                        {/* Pipeline Stepper UI */}
+                        <div className="glossy-card p-6 md:p-8 rounded-2xl">
+                            <div className="flex items-center justify-between relative mb-12">
+                                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-white/60 rounded-full z-0"></div>
+                                <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-[#D77431] rounded-full z-0 transition-all duration-500" style={{width: `${(Math.min(activeItem.currentStage, 4) / 4) * 100}%`}}></div>
+                                
+                                {workflowSteps.map((step, idx) => {
+                                    const isCompleted = idx < activeItem.currentStage || activeItem.currentStage === 5;
+                                    const isActive = idx === activeItem.currentStage;
+                                    return (
+                                        <div key={idx} className="relative z-10 flex flex-col items-center">
+                                            <div className={`w-10 h-10 rounded-full flex items-center justify-center font-black shadow-md border-2 transition-all duration-300 ${isCompleted ? 'bg-[#D77431] border-[#D77431] text-white' : isActive ? 'bg-white border-[#D77431] text-[#D77431] ring-4 ring-[#D77431]/20' : 'bg-white/80 border-white text-gray-400'}`}>
+                                                {isCompleted ? <i className="fa-solid fa-check"></i> : idx + 1}
+                                            </div>
+                                            <p className={`absolute -bottom-8 w-28 text-center text-[10px] font-extrabold uppercase tracking-wide ${isActive || isCompleted ? 'text-[#4A2411]' : 'text-gray-400'}`}>{step}</p>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+
+                            {/* Stage Details Panel */}
+                            <div className="bg-white/50 p-6 rounded-xl border border-white mt-12 shadow-inner">
+                                {activeItem.currentStage === 0 && (
+                                    <div className="space-y-4 text-center">
+                                        <h3 className="text-xl font-black text-[#4A2411]">Stage 1: Application Submitted</h3>
+                                        <p className="text-sm text-[#8C5A41] max-w-lg mx-auto">Artisan has submitted the official request for physical verification of workshop premises and artisan tools.</p>
+                                        <div className="bg-white/60 p-4 rounded-xl max-w-md mx-auto text-left text-xs space-y-1.5 border border-white">
+                                            <p><strong className="text-[#4A2411]">Location:</strong> {activeItem.location}</p>
+                                            <p><strong className="text-[#4A2411]">Assigned Field Officer:</strong> {activeItem.officer}</p>
+                                            <p><strong className="text-[#4A2411]">Submission Date:</strong> {activeItem.submittedDate}</p>
+                                        </div>
+                                        <button onClick={() => handleStageUpdate(activeItem.id, 1)} className="glossy-btn text-white px-6 py-2.5 rounded-xl font-bold shadow-md">Proceed to Document Verification <i className="fa-solid fa-arrow-right ml-2"></i></button>
+                                    </div>
+                                )}
+
+                                {activeItem.currentStage === 1 && (
+                                    <div className="space-y-4">
+                                        <h3 className="text-xl font-black text-[#4A2411] text-center">Stage 2: Verify Submitted Documents</h3>
+                                        <p className="text-sm text-[#8C5A41] text-center max-w-lg mx-auto">Cross-check the identity documents and ownership deeds against the national artisan database.</p>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto">
+                                            {activeItem.docs.map((d, i) => (
+                                                <div key={i} className="bg-white/70 p-3 rounded-lg flex items-center justify-between border border-white">
+                                                    <span className="text-xs font-bold text-[#4A2411]">{d.name}</span>
+                                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${d.verified ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>{d.verified ? 'Verified' : 'Pending Upload'}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <div className="text-center pt-2">
+                                            <button onClick={() => handleStageUpdate(activeItem.id, 2)} className="glossy-btn text-white px-6 py-2.5 rounded-xl font-bold shadow-md">Complete Documents & Dispatch Inspector <i className="fa-solid fa-arrow-right ml-2"></i></button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {activeItem.currentStage === 2 && (
+                                    <div className="space-y-4">
+                                        <h3 className="text-xl font-black text-[#4A2411] text-center">Stage 3: Physical Field Inspection</h3>
+                                        <p className="text-sm text-[#8C5A41] text-center max-w-lg mx-auto">Field inspector geo-verifies workshop premises, equipment presence, and live craft demonstration.</p>
+                                        <div className="bg-white/70 p-5 rounded-xl max-w-xl mx-auto border border-white space-y-3 text-xs">
+                                            <div className="flex justify-between items-center"><span className="font-bold text-[#4A2411]">Geo-tagged Location Coordinates:</span><span className="font-mono text-emerald-700 font-bold">26.9124Â° N, 75.7873Â° E</span></div>
+                                            <div className="flex justify-between items-center"><span className="font-bold text-[#4A2411]">Working Equipment & Kilns:</span><span className="font-bold text-[#4A2411]">{activeItem.inspection.loomCount} Active Units</span></div>
+                                            <div className="flex justify-between items-center"><span className="font-bold text-[#4A2411]">Raw Material Purity:</span><span className="text-emerald-700 font-bold">Confirmed Authentic</span></div>
+                                            <div className="border-t border-white pt-2"><p className="font-bold text-[#4A2411]">Inspector Observations:</p><p className="text-[#8C5A41] italic mt-0.5">{activeItem.inspection.remarks}</p></div>
+                                        </div>
+                                        <div className="text-center pt-2">
+                                            <button onClick={() => handleStageUpdate(activeItem.id, 3)} className="glossy-btn text-white px-6 py-2.5 rounded-xl font-bold shadow-md">Submit Inspection to Committee <i className="fa-solid fa-arrow-right ml-2"></i></button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {activeItem.currentStage === 3 && (
+                                    <div className="space-y-4">
+                                        <h3 className="text-xl font-black text-[#4A2411] text-center">Stage 4: Committee Cross-Check</h3>
+                                        <p className="text-sm text-[#8C5A41] text-center max-w-lg mx-auto">Cross-matching inspector report with Geographical Indication (GI) guidelines and registry records.</p>
+                                        <div className="bg-white/70 p-4 rounded-xl max-w-md mx-auto space-y-2.5 border border-white text-xs">
+                                            <div className="flex items-center justify-between"><span className="font-bold text-[#4A2411]">GI Protocol Compliance:</span><span className="text-emerald-700 font-bold"><i className="fa-solid fa-check mr-1"></i>Passed</span></div>
+                                            <div className="flex items-center justify-between"><span className="font-bold text-[#4A2411]">Anti-Counterfeit Check:</span><span className="text-emerald-700 font-bold"><i className="fa-solid fa-check mr-1"></i>Passed</span></div>
+                                            <div className="flex items-center justify-between"><span className="font-bold text-[#4A2411]">Artisan Society Endorsement:</span><span className="text-emerald-700 font-bold"><i className="fa-solid fa-check mr-1"></i>Approved</span></div>
+                                        </div>
+                                        <div className="text-center pt-2">
+                                            <button onClick={() => handleStageUpdate(activeItem.id, 4)} className="glossy-btn text-white px-6 py-2.5 rounded-xl font-bold shadow-md">Proceed to Final Decision <i className="fa-solid fa-arrow-right ml-2"></i></button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {activeItem.currentStage === 4 && (
+                                    <div className="space-y-4 text-center">
+                                        <h3 className="text-xl font-black text-[#4A2411]">Stage 5: Final Verdict (Approve or Reject)</h3>
+                                        <p className="text-sm text-[#8C5A41] max-w-lg mx-auto">Authorize physical verification credential and issue the verified artisan security badge.</p>
+                                        <div className="flex gap-4 justify-center pt-3">
+                                            <button onClick={() => handleFinalDecision(activeItem.id, true)} className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold shadow-md transition-all flex items-center gap-2"><i className="fa-solid fa-shield-check"></i> Approve Artisan</button>
+                                            <button onClick={() => handleFinalDecision(activeItem.id, false)} className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold shadow-md transition-all flex items-center gap-2"><i className="fa-solid fa-ban"></i> Reject & Flag</button>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {activeItem.currentStage === 5 && (
+                                    <div className="text-center py-6 space-y-3">
+                                        <i className="fa-solid fa-circle-check text-5xl text-emerald-600"></i>
+                                        <h3 className="text-2xl font-black text-emerald-800">Artisan Physically Verified</h3>
+                                        <p className="text-sm text-[#8C5A41]">Digital badge and verification QR credentials have been dispatched to the artisan.</p>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="space-y-6 fade-in">
+                    <div>
+                        <h2 className="text-2xl font-extrabold text-[#4A2411]">Physical Verification Pipeline</h2>
+                        <p className="text-sm font-medium text-[#8C5A41] mt-0.5">Submit â†’ Verify Documents â†’ Physical Inspection â†’ Cross-Check â†’ Approve/Reject</p>
+                    </div>
+
+                    <div className="glossy-card rounded-2xl overflow-hidden">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-white/40 border-b border-white/60 text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider">
+                                    <th className="p-4">Request ID</th>
+                                    <th className="p-4">Artisan & Craft</th>
+                                    <th className="p-4">Workshop Location</th>
+                                    <th className="p-4 text-center">Pipeline Progress</th>
+                                    <th className="p-4 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-white/40 text-sm">
+                                {list.map(item => (
+                                    <tr key={item.id} className="hover:bg-white/40 transition-colors">
+                                        <td className="p-4 font-bold text-[#4A2411]">{item.id}<span className="block text-[10px] text-[#8C5A41] font-semibold">{item.submittedDate}</span></td>
+                                        <td className="p-4">
+                                            <span className="font-bold text-[#4A2411] block">{item.artisanName}</span>
+                                            <span className="text-[10px] font-semibold text-[#D77431]">{item.craft}</span>
+                                        </td>
+                                        <td className="p-4 text-xs font-semibold text-[#6A3214]"><i className="fa-solid fa-location-dot text-[#D77431] mr-1.5"></i>{item.location}</td>
+                                        <td className="p-4 text-center">
+                                            <span className={`px-3 py-1 rounded-full text-[10px] font-bold border ${item.currentStage === 5 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-orange-50 text-[#D77431] border-orange-200'}`}>
+                                                {item.currentStage === 5 ? 'Approved' : `${workflowSteps[item.currentStage]} (Step ${item.currentStage + 1}/5)`}
+                                            </span>
+                                        </td>
+                                        <td className="p-4 text-right">
+                                            <button onClick={() => setSelectedId(item.id)} className="glossy-btn text-white px-4 py-1.5 rounded-lg text-xs font-bold shadow-sm">Process Flow</button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            );
+        };
+
+        // 5. CERTIFIED ARTISANS VIEW
+        const CertifiedArtisansView = () => {
+            const [viewCertId, setViewCertId] = useState(null);
+            const mostSaled = getMostSaledArtisans();
+            const todayDate = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+            return (
+                <div className="space-y-6 fade-in">
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <h2 className="text-2xl font-extrabold text-[#4A2411]">Certified Artisans</h2>
+                            <p className="text-sm font-medium text-[#8C5A41]">Trusted Artisan Recognition generated securely from Most Saled data.</p>
+                        </div>
+                    </div>
+
+                    <div className="glossy-card p-6 rounded-2xl">
+                        <h3 className="text-lg font-extrabold text-[#4A2411] mb-4 border-b border-white/60 pb-2">Most Saled Data Source</h3>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse min-w-[900px]">
+                                <thead>
+                                    <tr className="bg-white/40 border-b border-white/60 text-[11px] font-extrabold text-[#8C5A41] uppercase tracking-wider backdrop-blur-sm">
+                                        <th className="p-3">Rank</th>
+                                        <th className="p-3">Artisan Name</th>
+                                        <th className="p-3">Product</th>
+                                        <th className="p-3 text-right">Units Sold</th>
+                                        <th className="p-3 text-right">Revenue</th>
+                                        <th className="p-3 text-center">Status</th>
+                                        <th className="p-3 text-center">Certificate</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-white/40 text-sm">
+                                    {mostSaled.map((artisan, index) => {
+                                        const certId = `AC-TA-2026-${String(index + 1).padStart(4, '0')}`;
+                                        return (
+                                            <tr key={artisan.id} className="hover:bg-white/50 transition-colors">
+                                                <td className="p-3 font-black text-[#4A2411]">#{index + 1}</td>
+                                                <td className="p-3 text-[#6A3214] font-bold">{artisan.artisan}</td>
+                                                <td className="p-3"><span className="font-semibold text-[#4A2411]">{artisan.name}</span></td>
+                                                <td className="p-3 text-right font-black text-[#4A2411]">{artisan.units}</td>
+                                                <td className="p-3 text-right font-black text-[#D77431]">â‚¹{artisan.sales.toLocaleString()}</td>
+                                                <td className="p-3 text-center"><span className="inline-block px-3 py-1 rounded-full text-[10px] font-bold border border-white/60 bg-emerald-100/80 text-emerald-800">{artisan.status}</span></td>
+                                                <td className="p-3 text-center">
+                                                    <button onClick={() => setViewCertId(certId)} className="px-3 py-1 bg-[#D77431] text-white rounded font-bold text-[10px] hover:bg-[#8C5A41] transition-colors shadow-sm">VIEW CERTIFICATE</button>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    {/* View Certificate Modal */}
+                    {viewCertId && (
+                        (() => {
+                            const artisanIndex = parseInt(viewCertId.split('-').pop(), 10) - 1;
+                            const artisanData = mostSaled[artisanIndex];
+                            if (!artisanData) return null;
+                            
+                            const certUrl = window.CERTIFICATE_CONFIG ? window.CERTIFICATE_CONFIG.getCertificateUrl(artisanData.artisan, 'assets/') : null;
+                            
+                            return (
+                            <div key="cert-modal" className="fixed inset-0 z-[100] flex items-center justify-center bg-[#4A2411]/80 backdrop-blur-sm p-4 md:p-8 fade-in">
+                                <div className="relative w-full max-w-5xl bg-white rounded shadow-2xl p-2 md:p-4">
+                                    <div className="absolute -top-10 md:-top-12 right-0 flex justify-end">
+                                        <button onClick={() => setViewCertId(null)} className="text-white hover:text-[#D77431] transition-colors text-2xl md:text-3xl drop-shadow-md">
+                                            <i className="fa-solid fa-circle-xmark"></i>
+                                        </button>
+                                    </div>
+                                    <div className="relative w-full aspect-video mx-auto overflow-hidden bg-gray-100 flex-shrink-0 shadow-inner flex items-center justify-center">
+                                        {certUrl ? (
+                                            <iframe 
+                                                src={certUrl} 
+                                                className="w-full h-full border-0" 
+                                                title={`Certificate for ${artisanData.name}`}
+                                            ></iframe>
+                                        ) : (
+                                            <div className="text-gray-500 font-bold">Certificate not found.</div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            );
+                        })()
+                    )}
+                </div>
+            );
+        };
+
+        // 6. PRODUCT MANAGEMENT VIEW
+        const ProductManagementView = () => (
+            <div className="space-y-6 fade-in">
+                <div className="flex justify-between items-center">
+                    <div>
+                        <h2 className="text-2xl font-extrabold text-[#4A2411]">Product Catalog Management</h2>
+                        <p className="text-sm font-medium text-[#8C5A41]">Central Registry of Verified Handcrafted Inventory.</p>
+                    </div>
+                    <button className="glossy-btn text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm"><i className="fa-solid fa-plus mr-1"></i> Add Product</button>
+                </div>
+
+                <div className="glossy-card rounded-2xl overflow-hidden">
+                    <table className="w-full text-left border-collapse">
+                        <thead>
+                            <tr className="bg-white/40 border-b border-white/60 text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider">
+                                <th className="p-4">Product ID & Name</th>
+                                <th className="p-4">Artisan</th>
+                                <th className="p-4">Category</th>
+                                <th className="p-4 text-right">Price</th>
+                                <th className="p-4 text-right">Available Stock</th>
+                                <th className="p-4 text-center">GI Status</th>
+                                <th className="p-4 text-center">Catalog Status</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/40 text-sm">
+                            {catalogProductsList.map(p => (
+                                <tr key={p.id} className="hover:bg-white/40 transition-colors">
+                                    <td className="p-4 font-bold text-[#4A2411]">{p.name}<span className="block text-[10px] text-[#8C5A41]">{p.id}</span></td>
+                                    <td className="p-4 font-semibold text-[#6A3214]">{p.artisan}</td>
+                                    <td className="p-4 text-xs font-bold text-[#8C5A41]">{p.category}</td>
+                                    <td className="p-4 text-right font-black text-[#D77431]">{formatCurrency(p.price)}</td>
+                                    <td className="p-4 text-right font-bold text-[#4A2411]">{p.stock}</td>
+                                    <td className="p-4 text-center"><span className={`px-2 py-0.5 rounded text-[10px] font-bold ${p.giCertified ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-700'}`}>{p.giCertified ? 'GI Certified' : 'General'}</span></td>
+                                    <td className="p-4 text-center"><span className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${p.status === 'Active' ? 'bg-emerald-100 text-emerald-800' : p.status === 'Low Stock' ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-800'}`}>{p.status}</span></td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        );
+
+        // 7. ORDER MANAGEMENT VIEW
+        const OrderManagementView = () => (
+            <div className="space-y-6 fade-in">
+                <div>
+                    <h2 className="text-2xl font-extrabold text-[#4A2411]">Institutional & B2B Orders</h2>
+                    <p className="text-sm font-medium text-[#8C5A41]">Government e-Marketplace (GeM) and Corporate Procurement Orders.</p>
+                </div>
+
+                <div className="glossy-card rounded-2xl overflow-hidden">
+                    <table className="w-full text-left border-collapse">
+                        <thead>
+                            <tr className="bg-white/40 border-b border-white/60 text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider">
+                                <th className="p-4">Order ID & Date</th>
+                                <th className="p-4">Buyer Organization</th>
+                                <th className="p-4">Primary Artisan</th>
+                                <th className="p-4 text-right">Items</th>
+                                <th className="p-4 text-right">Total Order Value</th>
+                                <th className="p-4 text-center">Escrow / Payment</th>
+                                <th className="p-4 text-center">Fulfillment</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/40 text-sm">
+                            {orderManagementList.map(o => (
+                                <tr key={o.id} className="hover:bg-white/40 transition-colors">
+                                    <td className="p-4 font-bold text-[#4A2411]">{o.id}<span className="block text-[10px] text-[#8C5A41]">{o.date}</span></td>
+                                    <td className="p-4 font-semibold text-[#6A3214]">{o.buyer}</td>
+                                    <td className="p-4 font-bold text-xs text-[#4A2411]">{o.artisan}</td>
+                                    <td className="p-4 text-right font-bold text-[#4A2411]">{o.itemsCount}</td>
+                                    <td className="p-4 text-right font-black text-[#D77431]">{formatCurrency(o.value)}</td>
+                                    <td className="p-4 text-center text-xs font-bold text-emerald-700">{o.payment}</td>
+                                    <td className="p-4 text-center"><span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100/80 text-amber-800">{o.status}</span></td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        );
+
+        // 8. BUYER MANAGEMENT VIEW
+        const BuyerManagementView = () => (
+            <div className="space-y-6 fade-in">
+                <div>
+                    <h2 className="text-2xl font-extrabold text-[#4A2411]">Buyer & Enterprise Management</h2>
+                    <p className="text-sm font-medium text-[#8C5A41]">Institutional B2B Accounts and State Handloom Procurement Councils.</p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {buyerManagementList.map(b => (
+                        <div key={b.id} className="glossy-card p-6 rounded-2xl flex flex-col justify-between">
+                            <div>
+                                <div className="flex justify-between items-start">
+                                    <span className="text-[10px] font-extrabold uppercase bg-orange-100 text-[#D77431] px-2 py-0.5 rounded">{b.tier} Partner</span>
+                                    <span className="text-xs font-bold text-[#8C5A41]">{b.totalOrders} Bulk Orders</span>
+                                </div>
+                                <h3 className="font-black text-lg text-[#4A2411] mt-3">{b.org}</h3>
+                                <p className="text-xs font-medium text-[#8C5A41] mt-1"><i className="fa-solid fa-user-tie text-[10px] mr-1"></i> {b.poc}</p>
+                                <p className="text-xs font-mono text-[#8C5A41]">{b.email}</p>
+                            </div>
+                            <div className="mt-6 pt-4 border-t border-white/60 flex justify-between items-end">
+                                <div>
+                                    <p className="text-[10px] font-extrabold text-[#8C5A41] uppercase">Total Procurement</p>
+                                    <p className="text-xl font-black text-[#D77431]">{formatCurrency(b.totalSpent)}</p>
+                                </div>
+                                <button className="bg-white/80 hover:bg-[#D77431] text-[#D77431] hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold border border-[#D77431]/30 transition-colors">Contracts</button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        // 9. ANALYTICS & REPORTS VIEW (Original Preserved)
+        const AnalyticsReportsView = () => {
+            const [reportType, setReportType] = useState('yearly');
+            const [selectedYear, setSelectedYear] = useState('2026');
+            const currentData = yearlyAnalyticsData[selectedYear] || yearlyAnalyticsData['2026'];
+            const totalSales = currentData.months.reduce((a, b) => a + b, 0);
+            
+            const q1Sales = currentData.months[0] + currentData.months[1] + currentData.months[2];
+            const q2Sales = currentData.months[3] + currentData.months[4] + currentData.months[5];
+            const q3Sales = currentData.months[6] + currentData.months[7] + currentData.months[8];
+            const q4Sales = currentData.months[9] + currentData.months[10] + currentData.months[11];
+            
+            const quarters = [
+                { label: 'Q1 (Jan-Mar)', value: q1Sales }, { label: 'Q2 (Apr-Jun)', value: q2Sales },
+                { label: 'Q3 (Jul-Sep)', value: q3Sales }, { label: 'Q4 (Oct-Dec)', value: q4Sales }
+            ];
+            
+            const bestQuarter = [...quarters].sort((a, b) => b.value - a.value)[0];
+            const worstQuarter = [...quarters].sort((a, b) => a.value - b.value)[0];
+            const monthsLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const maxMonthSales = Math.max(...currentData.months);
+            const maxQuarterSales = Math.max(...quarters.map(q => q.value));
+
+            return (
+                <div className="space-y-8 fade-in">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div><h2 className="text-2xl font-extrabold text-[#4A2411] drop-shadow-sm">Sales Analytics & Reports</h2><p className="text-[#8C5A41] font-medium text-sm mt-1">Review comprehensive sales performance metrics across periods.</p></div>
+                        <div className="flex flex-wrap items-center gap-4 bg-white/40 p-2 rounded-xl border border-white/60 shadow-sm">
+                            <div className="flex bg-white/50 rounded-lg p-1 border border-white/80 shadow-inner">
+                                <button onClick={() => setReportType('yearly')} className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${reportType === 'yearly' ? 'bg-[#D77431] text-white shadow-md' : 'text-[#8C5A41] hover:bg-white/40'}`}>Yearly Sales</button>
+                                <button onClick={() => setReportType('quarterly')} className={`px-4 py-1.5 rounded-md text-sm font-bold transition-all ${reportType === 'quarterly' ? 'bg-[#D77431] text-white shadow-md' : 'text-[#8C5A41] hover:bg-white/40'}`}>Quarterly Sales</button>
+                            </div>
+                            <select value={selectedYear} onChange={(e) => setSelectedYear(e.target.value)} className="bg-white/90 border border-white text-[#4A2411] font-black py-1.5 px-4 rounded-lg shadow-sm outline-none cursor-pointer hover:bg-white transition-colors">
+                                <option value="2026">2026 â–¼</option><option value="2025">2025 â–¼</option><option value="2024">2024 â–¼</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="glossy-card p-6 md:p-8 rounded-2xl fade-in">
+                        {reportType === 'yearly' ? (
+                            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+                                <div className="bg-white/40 p-4 rounded-xl border border-white/60 shadow-sm md:col-span-2"><p className="text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider mb-1">Total Yearly Sales</p><p className="text-3xl font-black text-[#D77431]">{formatCurrency(totalSales)}</p><p className="text-xs font-bold text-emerald-600 mt-2 bg-emerald-50 w-fit px-2 py-0.5 rounded flex items-center gap-1"><i className="fa-solid fa-arrow-up text-[10px]"></i> {currentData.yoy} vs Last Year</p></div>
+                                <div className="bg-white/40 p-4 rounded-xl border border-white/60 shadow-sm"><p className="text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider mb-1">Total Orders</p><p className="text-2xl font-black text-[#4A2411]">{formatNumber(currentData.totalOrders)}</p></div>
+                                <div className="bg-white/40 p-4 rounded-xl border border-white/60 shadow-sm"><p className="text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider mb-1">Products Sold</p><p className="text-2xl font-black text-[#4A2411]">{formatNumber(currentData.totalProducts)}</p></div>
+                                <div className="bg-white/40 p-4 rounded-xl border border-white/60 shadow-sm"><p className="text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider mb-1">Avg Order Val</p><p className="text-2xl font-black text-[#4A2411]">{formatCurrency(currentData.aov)}</p></div>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                <div className="bg-white/40 p-4 rounded-xl border border-white/60 shadow-sm col-span-2"><p className="text-[10px] font-extrabold text-[#8C5A41] uppercase tracking-wider mb-1">Total Annual Sales</p><p className="text-3xl font-black text-[#D77431]">{formatCurrency(totalSales)}</p></div>
+                                <div className="bg-emerald-50/50 p-4 rounded-xl border border-emerald-100 shadow-sm"><p className="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider mb-1">Best Quarter</p><p className="text-2xl font-black text-emerald-700">{bestQuarter.label.split(' ')[0]}</p><p className="text-xs font-bold text-emerald-600 mt-1">{formatCurrency(bestQuarter.value)}</p></div>
+                                <div className="bg-red-50/50 p-4 rounded-xl border border-red-100 shadow-sm"><p className="text-[10px] font-extrabold text-red-800 uppercase tracking-wider mb-1">Lowest Quarter</p><p className="text-2xl font-black text-red-700">{worstQuarter.label.split(' ')[0]}</p><p className="text-xs font-bold text-red-600 mt-1">{formatCurrency(worstQuarter.value)}</p></div>
+                            </div>
+                        )}
+
+                        <div className="bg-white/30 rounded-xl border border-white/80 p-6">
+                            <h3 className="font-black text-[#4A2411] mb-6 border-b border-white/50 pb-2">{reportType === 'yearly' ? `${selectedYear} Monthly Sales Trend` : `${selectedYear} Quarterly Breakdown`}</h3>
+                            {reportType === 'yearly' ? (
+                                <div className="flex h-64 items-end gap-2 sm:gap-4 mt-6">
+                                    {currentData.months.map((val, idx) => (
+                                        <div key={idx} className="flex-1 flex flex-col items-center group relative h-full justify-end">
+                                            <div className="opacity-0 group-hover:opacity-100 absolute -top-10 bg-[#4A2411] text-white px-3 py-1.5 rounded-lg shadow-lg text-xs font-bold transition-opacity whitespace-nowrap z-10 pointer-events-none">{formatCurrency(val)}<div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-[#4A2411] rotate-45"></div></div>
+                                            <div className="w-full bg-gradient-to-t from-[#E5884B] to-[#D77431] rounded-t-md chart-bar shadow-[inset_0_2px_4px_rgba(255,255,255,0.4)] transition-all duration-700 ease-out" style={{height: `${Math.max((val/maxMonthSales)*100, 5)}%`}}></div>
+                                            <span className="text-[10px] sm:text-xs font-bold text-[#8C5A41] mt-3">{monthsLabels[idx]}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="flex flex-col space-y-5">
+                                    {quarters.map((q, idx) => (
+                                        <div key={idx} className="w-full">
+                                            <div className="flex justify-between text-xs font-extrabold text-[#4A2411] mb-2"><span>{q.label}</span><span className="text-[#D77431]">{formatCurrency(q.value)}</span></div>
+                                            <div className="w-full bg-white/60 rounded-full h-4 shadow-inner border border-white">
+                                                <div className={`h-4 rounded-full shadow-sm transition-all duration-1000 ease-out ${q.value === bestQuarter.value ? 'bg-gradient-to-r from-emerald-400 to-emerald-500' : q.value === worstQuarter.value ? 'bg-gradient-to-r from-red-400 to-red-500' : 'bg-gradient-to-r from-[#E5884B] to-[#D77431]'}`} style={{width: `${Math.max((q.value/maxQuarterSales)*100, 5)}%`}}></div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // 10. MARKETING MANAGEMENT VIEW
+        const MarketingManagementView = () => (
+            <div className="space-y-6 fade-in">
+                <div className="flex justify-between items-center">
+                    <div>
+                        <h2 className="text-2xl font-extrabold text-[#4A2411]">Marketing Campaigns</h2>
+                        <p className="text-sm font-medium text-[#8C5A41]">Promoting Heritage Handicrafts across Domestic & Export Channels.</p>
+                    </div>
+                    <button className="glossy-btn text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm"><i className="fa-solid fa-bullhorn mr-1"></i> New Campaign</button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {marketingCampaignsList.map(c => (
+                        <div key={c.id} className="glossy-card p-6 rounded-2xl flex flex-col justify-between">
+                            <div>
+                                <div className="flex justify-between items-center mb-2">
+                                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${c.status === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}`}>{c.status}</span>
+                                    <span className="text-[10px] font-bold text-[#8C5A41]">{c.id}</span>
+                                </div>
+                                <h3 className="font-black text-base text-[#4A2411] leading-tight">{c.title}</h3>
+                                <p className="text-xs text-[#8C5A41] mt-1"><i className="fa-solid fa-tower-broadcast mr-1 text-[#D77431]"></i> {c.platform}</p>
+                            </div>
+                            
+                            <div className="grid grid-cols-3 gap-2 mt-6 pt-4 border-t border-white/60 text-center">
+                                <div><p className="text-[9px] font-extrabold text-[#8C5A41] uppercase">Budget</p><p className="text-xs font-bold text-[#4A2411] mt-0.5">{c.budget}</p></div>
+                                <div><p className="text-[9px] font-extrabold text-[#8C5A41] uppercase">Reach</p><p className="text-xs font-bold text-[#4A2411] mt-0.5">{c.impressions}</p></div>
+                                <div><p className="text-[9px] font-extrabold text-[#8C5A41] uppercase">Sales</p><p className="text-xs font-black text-emerald-600 mt-0.5">{c.salesGenerated}</p></div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        // 11. NOTIFICATIONS VIEW
+        const NotificationsView = () => (
+            <div className="space-y-6 fade-in">
+                <div className="flex justify-between items-center">
+                    <div>
+                        <h2 className="text-2xl font-extrabold text-[#4A2411]">System Broadcasts & Welfare Alerts</h2>
+                        <p className="text-sm font-medium text-[#8C5A41]">Administrative updates, inspection queues, and verification alerts.</p>
+                    </div>
+                    <button className="bg-white/80 border border-white/90 text-[#D77431] px-4 py-1.5 rounded-xl text-xs font-bold hover:bg-[#D77431] hover:text-white transition shadow-sm">Mark All as Read</button>
+                </div>
+
+                <div className="space-y-3">
+                    {notificationsList.map(n => (
+                        <div key={n.id} className="glossy-card p-4 rounded-xl flex items-start gap-4 hover:scale-[1.01] transition-transform">
+                            <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${n.color}`}>
+                                <i className={`fa-solid ${n.icon}`}></i>
+                            </div>
+                            <div className="flex-1">
+                                <div className="flex justify-between items-start">
+                                    <h4 className="font-bold text-sm text-[#4A2411]">{n.title}</h4>
+                                    <span className="text-[10px] font-bold text-[#8C5A41]">{n.time}</span>
+                                </div>
+                                <p className="text-xs text-[#8C5A41] mt-0.5">{n.desc}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        // MAIN SHELL COMPONENT
+        const App = () => {
+            const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+            const [activeTab, setActiveTab] = useState('dashboard');
+
+            const renderContent = () => {
+                switch (activeTab) {
+                    case 'dashboard': return <DashboardView />;
+                    case 'artisans': return <ArtisanManagementView />;
+                    case 'product_verification': return <ProductVerificationView />;
+                    case 'physical_verification': return <PhysicalVerificationView />;
+                    case 'qr_cert': return <CertifiedArtisansView />;
+                    case 'products': return <ProductManagementView />;
+                    case 'orders': return <OrderManagementView />;
+                    case 'buyers': return <BuyerManagementView />;
+                    case 'analytics': return <AnalyticsReportsView />;
+                    case 'marketing': return <MarketingManagementView />;
+                    case 'notifications': return <NotificationsView />;
+                    default: return <DashboardView />;
+                }
+            };
+
+            return (
+                <div className="flex h-screen overflow-hidden bg-gradient-to-br from-[#FFF9F0] via-[#FDF3E5] to-[#FCECD8]">
+                    {/* Flexible Collapsible Sidebar */}
+                    <aside className={`bg-gradient-to-b from-[#FDE8D0] to-[#FAD0A1] border-r border-white/70 shadow-[8px_0_35px_rgba(215,116,49,0.12)] backdrop-blur-2xl flex flex-col sidebar-transition z-30 ${isSidebarOpen ? 'w-64' : 'w-0'} flex-shrink-0 overflow-hidden h-full`}>
+                        <div className="p-4 border-b border-white/40 flex items-center justify-between min-w-[16rem]">
+                            <div className="flex items-center gap-3 w-48 flex-shrink-0">
+                                <img src="assets/logo-bg.jpg" alt="Logo" className="w-10 h-10 object-contain rounded-lg border border-white/60 shadow-sm" style={{mixBlendMode: 'multiply'}} onError={(e) => { e.target.onerror = null; e.target.style.display = 'none'; }} />
+                                <h1 className="text-lg font-black text-[#4A2411] tracking-tight leading-tight">ARTISAN<br/><span className="text-[#D77431]">ADMIN</span></h1>
+                            </div>
+                            <button className="text-[#8C5A41] hover:text-[#D77431] transition-colors p-2 rounded-full hover:bg-white/30" onClick={() => setIsSidebarOpen(false)}>
+                                <i className="fa-solid fa-times text-xl"></i>
+                            </button>
+                        </div>
+                        <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-1.5 min-w-[16rem]">
+                            <p className="px-3 text-[10px] font-black text-[#8C5A41] uppercase tracking-widest mb-3 mt-2 opacity-70">Control Menu</p>
+                            {MenuItems.map(item => (
+                                <button
+                                    key={item.id}
+                                    onClick={() => setActiveTab(item.id)}
+                                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-extrabold transition-all
+                                        ${activeTab === item.id 
+                                            ? 'glossy-btn text-white' 
+                                            : 'text-[#6A3214] hover:bg-white/40 hover:shadow-[0_4px_10px_rgba(0,0,0,0.03)] border border-transparent hover:border-white/50'}`}
+                                >
+                                    <i className={`fa-solid ${item.icon} w-5 text-center ${activeTab === item.id ? 'text-white drop-shadow-sm' : 'text-[#8C461F]'}`}></i>
+                                    {item.label}
+                                </button>
+                            ))}
+                        </div>
+                        
+                        <div className="mt-auto p-5 border-t border-white/50 min-w-[16rem] bg-white/20 backdrop-blur-md flex flex-col gap-4">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#FFF9F0] to-[#FAD0A1] border border-white/90 text-[#D77431] flex items-center justify-center font-black text-sm shadow-[0_4px_10px_rgba(215,116,49,0.15)]">
+                                    GOV
+                                </div>
+                                <div className="flex-1 overflow-hidden text-[#4A2411]">
+                                    <p className="text-sm font-black truncate drop-shadow-sm">Admin Portal</p>
+                                    <p className="text-[10px] font-extrabold text-[#8C5A41] truncate uppercase tracking-wide">Ministry Cell</p>
+                                </div>
+                            </div>
+                            <button onClick={() => { localStorage.clear(); sessionStorage.clear(); window.location.href='../SIHLOGINPAGE/new_login.html'; }} className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-white/40 hover:bg-white/80 text-[#D77431] border border-white/60 hover:border-white rounded-xl text-sm font-black shadow-sm transition-all hover:shadow-md">
+                                <i className="fa-solid fa-power-off"></i> Secure Logout
+                            </button>
+                        </div>
+                    </aside>
+
+                    {/* Main Application Area */}
+                    <main className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden relative">
+                        {/* Top Navigation Bar with Glossy Header */}
+                        <header className="glossy-header h-16 flex items-center justify-between px-4 sm:px-6 z-10 shadow-[0_4px_20px_rgba(0,0,0,0.03)] flex-shrink-0">
+                            <div className="flex items-center gap-4">
+                                <button 
+                                    onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+                                    className="p-2 rounded-xl text-[#8C5A41] hover:bg-white/60 hover:shadow-sm border border-transparent hover:border-white/80 focus:outline-none transition-all"
+                                >
+                                    <ThreeDotsIcon />
+                                </button>
+                                <h1 className="text-lg font-black text-[#4A2411] drop-shadow-sm">
+                                    {MenuItems.find(m => m.id === activeTab)?.label}
+                                </h1>
+                            </div>
+                            <div className="flex items-center gap-5">
+                                <div className="relative">
+                                    <i className="fa-solid fa-bell text-[#8C5A41] text-xl cursor-pointer hover:text-[#D77431] transition-colors drop-shadow-sm"></i>
+                                    <span className="absolute -top-1 -right-1 bg-red-500 w-2.5 h-2.5 rounded-full border border-white shadow-sm"></span>
+                                </div>
+                            </div>
+                        </header>
+
+                        {/* Scrollable View Content */}
+                        <div className="flex-1 overflow-y-auto p-4 sm:p-6 custom-scrollbar relative z-0">
+                            <div className="max-w-6xl mx-auto pb-12">
+                                {renderContent()}
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+<script src="assets/certificate_config.js"></script>
+</body>
+</html>
+

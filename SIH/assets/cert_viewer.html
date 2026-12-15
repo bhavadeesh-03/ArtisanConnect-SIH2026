@@ -1,0 +1,55 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Certificate Viewer</title>
+    <style>
+        body { margin: 0; padding: 0; background-color: #f3f4f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow: hidden; }
+        canvas { max-width: 100%; max-height: 100vh; object-fit: contain; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        #loading { font-family: sans-serif; color: #6b7280; font-weight: bold; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <div id="loading">Loading certificate...</div>
+    <canvas id="cert-canvas" style="display: none;"></canvas>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+        async function renderPage() {
+            const params = new URLSearchParams(window.location.search);
+            const pageNum = parseInt(params.get("page")) || 1;
+            
+            try {
+                const pdfUrl = new URL("certified_artisans.pdf", window.location.href).href;
+                const loadingTask = pdfjsLib.getDocument(pdfUrl);
+                const pdf = await loadingTask.promise;
+                
+                if (pageNum > pdf.numPages || pageNum < 1) {
+                    document.getElementById("loading").innerText = "Certificate not found.";
+                    return;
+                }
+                
+                const page = await pdf.getPage(pageNum);
+                const viewport = page.getViewport({ scale: 2.5 });
+                const canvas = document.getElementById("cert-canvas");
+                const context = canvas.getContext("2d");
+                
+                canvas.height = viewport.height;
+                canvas.width = viewport.width;
+                
+                const renderContext = { canvasContext: context, viewport: viewport };
+                await page.render(renderContext).promise;
+                
+                document.getElementById("loading").style.display = "none";
+                canvas.style.display = "block";
+            } catch (error) {
+                console.error(error);
+                document.getElementById("loading").innerText = "Error loading certificate.";
+            }
+        }
+        
+        renderPage();
+    </script>
+</body>
+</html>

@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtisanConnect | Login</title>
+    <!-- KILL STALE SERVICE WORKERS -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                for (let registration of registrations) {
+                    registration.unregister();
+                }
+            });
+        }
+    </script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* ===== Variables ===== */
+        :root {
+            --primary: #D97757;
+            --primary-hover: #c46345;
+            --secondary: #4A5D4E;
+            --accent: #2C3E50;
+            --bg-main: #FAFAFA;
+            --bg-card: #FFFFFF;
+            --text-main: #1A1A1A;
+            --text-muted: #666666;
+            --border: #E5E5E5;
+            --success: #28a745;
+            --font-sans: 'Inter', sans-serif;
+            --font-heading: 'Outfit', sans-serif;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.12);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ===== Reset ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--text-main);
+            background: var(--bg-main);
+            background-image: url('assets/logo-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== Background Overlay ===== */
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(250, 245, 240, 0.75);
+            z-index: 0;
+        }
+
+        body::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            left: -100px;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(74, 93, 78, 0.10) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        /* ===== Login Container ===== */
+        .login-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== Brand ===== */
+        .login-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 36px;
+        }
+
+        .login-brand img {
+            height: 44px;
+            width: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .login-brand span {
+            font-family: var(--font-heading);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* ===== Card ===== */
+        .login-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 40px 36px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .login-card h1 {
+            font-family: var(--font-heading);
+            font-size: 1.75rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .login-card .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 32px;
+        }
+
+        /* ===== Form ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 14px;
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 13px 16px 13px 44px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.15);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.12);
+        }
+
+        .input-wrapper input:focus+i,
+        .input-wrapper input:focus~i {
+            color: var(--primary);
+        }
+
+        .input-wrapper .toggle-password {
+            position: absolute;
+            right: 14px;
+            left: auto;
+            cursor: pointer;
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        .input-wrapper .toggle-password:hover {
+            color: var(--primary);
+        }
+
+        /* ===== Remember & Forgot ===== */
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            font-size: 0.88rem;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+            user-select: none;
+        }
+
+        .remember-me input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+
+        /* ===== Button ===== */
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-family: var(--font-sans);
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .btn-login:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(217, 119, 87, 0.3);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* ===== Divider ===== */
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 24px 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ===== Social Login ===== */
+        .social-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-social {
+            flex: 1;
+            padding: 12px;
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(8px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-main);
+            transition: var(--transition);
+        }
+
+        .btn-social:hover {
+            border-color: var(--primary);
+            background: rgba(217, 119, 87, 0.04);
+            transform: translateY(-1px);
+        }
+
+        .btn-social i {
+            font-size: 1.2rem;
+        }
+
+        /* ===== Footer Link ===== */
+        .login-footer {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 0.93rem;
+            color: var(--text-muted);
+        }
+
+        .login-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .login-footer a:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+
+        /* ===== Back Link ===== */
+        .back-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 20px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        /* ===== Tabs ===== */
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 28px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .auth-tab.active {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .auth-tab:hover:not(.active) {
+            background: rgba(217, 119, 87, 0.1);
+            color: var(--text-main);
+        }
+
+        /* ===== Form Panels ===== */
+        .auth-panel {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+
+        .auth-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== Two Column Row ===== */
+        .form-row {
+            display: flex;
+            gap: 14px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 32px 24px;
+            }
+
+            .social-buttons {
+                flex-direction: column;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+
+        /* ===== Role Selector ===== */
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .role-option {
+            flex: 1;
+        }
+
+        .role-option input[type="radio"] {
+            display: none;
+        }
+
+        .role-option label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 10px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .role-option label i {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .role-option label span {
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+
+        .role-option label:hover {
+            border-color: rgba(217, 119, 87, 0.4);
+            background: rgba(217, 119, 87, 0.06);
+        }
+
+        .role-option input[type="radio"]:checked+label {
+            border-color: var(--primary);
+            background: rgba(217, 119, 87, 0.12);
+        }
+
+        .role-option input[type="radio"]:checked+label i,
+        .role-option input[type="radio"]:checked+label span {
+            color: var(--primary);
+        }
+
+        @media (max-width: 480px) {
+            .role-selector {
+                gap: 8px;
+            }
+
+            .role-option label {
+                padding: 10px 6px;
+            }
+        }
+
+        /* ===== Google Modal ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            animation: fadeInModal 0.25s ease-out;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeInModal {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .google-modal {
+            background: #fff;
+            border-radius: 16px;
+            width: 380px;
+            max-width: 90vw;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .google-modal-header {
+            padding: 28px 28px 20px;
+            text-align: center;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .google-modal-header .google-icon {
+            width: 32px;
+            height: 32px;
+            margin-bottom: 16px;
+        }
+
+        .google-modal-header h2 {
+            font-family: var(--font-heading);
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #202124;
+            margin-bottom: 6px;
+        }
+
+        .google-modal-header p {
+            font-size: 0.88rem;
+            color: #5f6368;
+        }
+
+        .google-modal-body {
+            padding: 24px 28px;
+        }
+
+        .google-modal-body .form-group {
+            margin-bottom: 20px;
+        }
+
+        .google-modal-body .form-group label {
+            font-size: 0.85rem;
+            color: #5f6368;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .google-modal-body input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #dadce0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: var(--font-sans);
+            color: #202124;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .google-modal-body input:focus {
+            border-color: #1a73e8;
+        }
+
+        .google-modal-footer {
+            padding: 0 28px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .google-modal-footer a {
+            color: #1a73e8;
+            font-size: 0.88rem;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .google-modal-footer a:hover {
+            text-decoration: underline;
+        }
+
+        .btn-google-next {
+            padding: 10px 24px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-google-next:hover {
+            background: #1557b0;
+        }
+
+        .google-modal-close {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            color: #5f6368;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .google-modal-close:hover {
+            background: #f1f3f4;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-wrapper">
+        <!-- Brand -->
+        <div class="login-brand">
+            <img src="assets/logo-bg.jpg" alt="ArtisanConnect Logo">
+            <span>ArtisanConnect</span>
+        </div>
+
+        <!-- Login Card -->
+        <div class="login-card">
+            <!-- Tabs -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tabSignIn" onclick="switchTab('signin')">Sign In</button>
+                <button class="auth-tab" id="tabSignUp" onclick="switchTab('signup')">Sign Up</button>
+            </div>
+
+            <!-- ====== SIGN IN PANEL ====== -->
+            <div class="auth-panel active" id="panelSignIn">
+                <h1>Welcome Back</h1>
+                <p class="subtitle">Sign in to explore handcrafted treasures</p>
+                <form id="loginForm">
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="login-email" placeholder="you@example.com" required>
+                            <i class="ph ph-envelope"></i>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="login-password" placeholder="Enter your password" required>
+                            <i class="ph ph-lock"></i>
+                            <i class="ph ph-eye toggle-password" id="togglePassword"></i>
+                        </div>
+                    </div>
+
+                    <!-- Options -->
+                    <div class="form-options">
+                        <label class="remember-me">
+                            <input type="checkbox"> Remember me
+                        </label>
+                        <button type="button" class="forgot-link" style="background:none;border:none;padding:0;font:inherit;cursor:pointer;" onclick="switchTab('forgot');">Forgot password?</button>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn-login">
+                        <i class="ph ph-sign-in"></i> Sign In
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="divider">or continue with</div>
+
+                <!-- Social -->
+                <div class="social-buttons">
+                    <button class="btn-social" id="btnGoogleSignIn">
+                        <i class="ph-fill ph-google-logo"></i> Google
+                    </button>
+                    <button class="btn-social">
+                        <i class="ph-fill ph-phone"></i> Phone
+                    </button>
+                </div>
+
+                <p class="login-footer">
+                    Don't have an account? <a href="#" onclick="switchTab('signup'); return false;">Create one</a>
+                </p>
+            </div>
+
+            <!-- ====== SIGN UP PANEL ====== -->
+            <div class="auth-panel" id="panelSignUp">
+                <h1>Create Account</h1>
+                <p class="subtitle">Join the artisan marketplace today</p>
+
+                <form id="signupForm">
+                    <!-- Role Selection -->
+                    <label
+                        style="display:block; font-weight:500; font-size:0.9rem; margin-bottom:10px; color:var(--text-main);">I
+                        am a</label>
+                    <div class="role-selector">
+                        <div class="role-option">
+                            <input type="radio" name="role" id="role-buyer" value="buyer" checked>
+                            <label for="role-buyer">
+                                <i class="ph ph-shopping-bag"></i>
+                                <span>Buyer</span>
+                            </label>
+                        </div>
+                        <div class="role-option">
+                            <input type="radio" name="role" id="role-artisan" value="artisan">
+                            <label for="role-artisan">
+                                <i class="ph ph-paint-brush"></i>
+                                <span>Artisan</span>
+                            </label>
+                        </div>
+                        <div class="role-option">
+                            <input type="radio" name="role" id="role-admin" value="admin">
+                            <label for="role-admin">
+                                <i class="ph ph-shield-check"></i>
+                                <span>Admin</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Full Name -->
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="signup-name" placeholder="Your full name" required>
+                            <i class="ph ph-user"></i>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="signup-email">Email Address</label>
+                        <div class="input-wrapper">
+                            <input type="email" id="signup-email" placeholder="you@example.com" required>
+                            <i class="ph ph-envelope"></i>
+                        </div>
+                    </div>
+
+                    <!-- Phone & DOB -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="signup-phone">Phone Number</label>
+                            <div class="input-wrapper">
+                                <input type="tel" id="signup-phone" placeholder="+91 98765 43210" required>
+                                <i class="ph ph-phone"></i>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="signup-dob">Date of Birth</label>
+                            <div class="input-wrapper">
+                                <input type="date" id="signup-dob" required>
+                                <i class="ph ph-calendar"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="form-group">
+                        <label for="signup-address">Address</label>
+                        <div class="input-wrapper">
+                            <input type="text" id="signup-address" placeholder="City, State" required>
+                            <i class="ph ph-map-pin"></i>
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="signup-password" placeholder="Create a password" required>
+                            <i class="ph ph-lock"></i>
+                            <i class="ph ph-eye toggle-password" id="toggleSignupPassword"></i>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div class="form-group">
+                        <label for="signup-confirm">Confirm Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="signup-confirm" placeholder="Re-enter your password" required>
+                            <i class="ph ph-lock-key"></i>
+                            <i class="ph ph-eye toggle-password" id="toggleConfirmPassword"></i>
+                        </div>
+                    </div>
+
+                    <!-- Submit -->
+                    <button type="submit" class="btn-login" id="btnSignUpSendOtp">
+                        <i class="ph ph-paper-plane-right"></i> Send OTP
+                    </button>
+                </form>
+                <div id="signup-error" style="color: #dc3545; font-size: 0.85rem; margin-top: 10px; display: none; text-align: center;"></div>
+
+                <p class="login-footer">
+                    Already have an account? <a href="#" onclick="switchTab('signin'); return false;">Sign In</a>
+                </p>
+            </div>
+
+            <!-- ====== FORGOT PASSWORD PANEL ====== -->
+            <div class="auth-panel" id="panelForgot">
+                <!-- Step 1: Email -->
+                <div id="forgotStep1">
+                    <h1>Forgot Password?</h1>
+                    <p class="subtitle">Enter your registered email address to receive an OTP.</p>
+                    <form id="forgotForm">
+                        <div class="form-group">
+                            <label for="forgot-email">Email Address</label>
+                            <div class="input-wrapper">
+                                <input type="email" id="forgot-email" placeholder="you@example.com" required>
+                                <i class="ph ph-envelope"></i>
+                            </div>
+                        </div>
+                        <div id="forgot-error" style="color: #dc3545; font-size: 0.85rem; margin-bottom: 10px; display: none; text-align: center;"></div>
+                        <button type="submit" class="btn-login" id="btnSendOtp">
+                            <i class="ph ph-paper-plane-right"></i> Send OTP
+                        </button>
+                    </form>
+                    <p class="login-footer">
+                        Remember your password? <a href="#" onclick="switchTab('signin'); return false;">Back to Login</a>
+                    </p>
+                </div>
+
+                <!-- Step 2: Verify OTP -->
+                <div id="forgotStep2" style="display: none;">
+                    <h1>Verify OTP</h1>
+                    <p class="subtitle">Enter the 6-digit OTP sent to <br><strong id="masked-email"></strong></p>
+                    <form id="otpForm">
+                        <div class="form-group">
+                            <label for="otp-input">6-Digit OTP</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="otp-input" placeholder="••••••" maxlength="6" pattern="\d{6}" required style="text-align: center; letter-spacing: 8px; font-weight: bold; font-size: 1.2rem;">
+                            </div>
+                        </div>
+                        <div id="otp-error" style="color: #dc3545; font-size: 0.85rem; margin-bottom: 10px; display: none; text-align: center;"></div>
+                        <div id="otp-success" style="color: var(--success); font-size: 0.85rem; margin-bottom: 10px; display: none; text-align: center;"></div>
+                        
+                        <button type="submit" class="btn-login" id="btnVerifyOtp">
+                            <i class="ph ph-check-circle"></i> Verify OTP
+                        </button>
+                    </form>
+                    
+                    <div style="text-align: center; margin-top: 20px; font-size: 0.88rem; color: var(--text-muted);">
+                        <p id="otp-timer">OTP expires in 05:00</p>
+                        <a href="#" id="resendOtpLink" style="color: var(--primary); text-decoration: none; font-weight: 500; display: none; margin-top: 10px;">Resend OTP</a>
+                    </div>
+                </div>
+
+                <!-- Step 3: Reset Password -->
+                <div id="forgotStep3" style="display: none;">
+                    <h1>Create New Password</h1>
+                    <p class="subtitle">Your new password must be different from previous used passwords.</p>
+                    <form id="resetForm">
+                        <div class="form-group">
+                            <label for="reset-password">New Password</label>
+                            <div class="input-wrapper">
+                                <input type="password" id="reset-password" placeholder="Min. 8 characters" required minlength="8">
+                                <i class="ph ph-lock"></i>
+                                <i class="ph ph-eye toggle-password" id="toggleResetPassword"></i>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reset-confirm">Confirm New Password</label>
+                            <div class="input-wrapper">
+                                <input type="password" id="reset-confirm" placeholder="Re-enter password" required minlength="8">
+                                <i class="ph ph-lock-key"></i>
+                                <i class="ph ph-eye toggle-password" id="toggleResetConfirm"></i>
+                            </div>
+                        </div>
+                        <div id="reset-error" style="color: #dc3545; font-size: 0.85rem; margin-bottom: 10px; display: none; text-align: center;"></div>
+                        <div id="reset-success" style="color: var(--success); font-size: 0.85rem; margin-bottom: 10px; display: none; text-align: center; font-weight: 500;"></div>
+                        
+                        <button type="submit" class="btn-login" id="btnResetPassword">
+                            <i class="ph ph-key"></i> Reset Password
+                        </button>
+                    </form>
+                    <p class="login-footer" id="resetToLoginContainer" style="display: none;">
+                        <a href="#" onclick="switchTab('signin'); return false;">Back to Login</a>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Back to Store -->
+        <a href="index.html" class="back-link">
+            <i class="ph ph-arrow-left"></i> Back to Marketplace
+        </a>
+    </div>
+
+    <!-- Google Sign-In Modal -->
+    <div class="modal-overlay" id="googleModal">
+        <div class="google-modal" style="position: relative;">
+            <button class="google-modal-close" id="closeGoogleModal">&times;</button>
+            <div class="google-modal-header">
+                <svg class="google-icon" viewBox="0 0 48 48">
+                    <path fill="#EA4335"
+                        d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                    <path fill="#4285F4"
+                        d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                    <path fill="#FBBC05"
+                        d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                    <path fill="#34A853"
+                        d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                </svg>
+                <h2>Sign in with Google</h2>
+                <p>Use your Google Account</p>
+            </div>
+            <div class="google-modal-body">
+                <div class="form-group">
+                    <label>Email or phone</label>
+                    <input type="text" id="googleEmail" placeholder="Enter your email">
+                </div>
+            </div>
+            <div class="google-modal-footer">
+                <a href="#">Create account</a>
+                <button class="btn-google-next" id="btnGoogleNext">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo OTP Modal -->
+    <div class="modal-overlay" id="demoOtpModal">
+        <div class="google-modal" style="position: relative;">
+            <button class="google-modal-close" id="closeDemoOtpModal">&times;</button>
+            <div class="google-modal-header" style="margin-bottom: 20px;">
+                <i class="ph ph-shield-check" style="font-size: 48px; color: var(--primary);"></i>
+                <h2>Verify OTP</h2>
+                <p>Enter the demo OTP: <strong>123456</strong></p>
+            </div>
+            <div class="google-modal-body">
+                <div class="form-group">
+                    <label style="text-align: left;">6-Digit OTP</label>
+                    <input type="text" id="demoOtpInput" placeholder="••••••" maxlength="6" style="text-align: center; letter-spacing: 8px; font-weight: bold; font-size: 1.2rem;">
+                </div>
+                <div id="demo-otp-error" style="color: #dc3545; font-size: 0.85rem; margin-top: 10px; display: none; text-align: center;"></div>
+            </div>
+            <div class="google-modal-footer" style="justify-content: center; margin-top: 20px;">
+                <button class="btn-login" id="btnDemoOtpVerify" style="width: 100%;">Verify & Create Account</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script>
+        const API_BASE = 'http://127.0.0.1:8000/api';
+
+        async function localApiRequest(endpoint, method = 'GET', body = null) {
+            const url = `${API_BASE}${endpoint}`;
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            };
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+            const response = await fetch(url, options);
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.detail || data.error || 'Request failed');
+            }
+            return data;
+        }
+
+        // ===== Tab Switching =====
+        function switchTab(tab) {
+            const signinPanel = document.getElementById('panelSignIn');
+            const signupPanel = document.getElementById('panelSignUp');
+            const forgotPanel = document.getElementById('panelForgot');
+            const tabSignIn = document.getElementById('tabSignIn');
+            const tabSignUp = document.getElementById('tabSignUp');
+
+            // Hide all
+            signinPanel.classList.remove('active');
+            signupPanel.classList.remove('active');
+            if(forgotPanel) forgotPanel.classList.remove('active');
+            
+            tabSignIn.classList.remove('active');
+            tabSignUp.classList.remove('active');
+
+            if (tab === 'signin') {
+                signinPanel.classList.add('active');
+                tabSignIn.classList.add('active');
+            } else if (tab === 'signup') {
+                signupPanel.classList.add('active');
+                tabSignUp.classList.add('active');
+            } else if (tab === 'forgot') {
+                if(forgotPanel) forgotPanel.classList.add('active');
+                // Reset to step 1
+                document.getElementById('forgotStep1').style.display = 'block';
+                document.getElementById('forgotStep2').style.display = 'none';
+                document.getElementById('forgotStep3').style.display = 'none';
+                document.getElementById('forgot-email').value = '';
+                document.getElementById('otp-input').value = '';
+                document.getElementById('reset-password').value = '';
+                document.getElementById('reset-confirm').value = '';
+                document.getElementById('forgot-error').style.display = 'none';
+            }
+        }
+
+        // ===== Password Toggle Helper =====
+        function setupToggle(toggleId, inputId) {
+            const toggle = document.getElementById(toggleId);
+            const input = document.getElementById(inputId);
+            if (toggle && input) {
+                toggle.addEventListener('click', () => {
+                    const isPassword = input.type === 'password';
+                    input.type = isPassword ? 'text' : 'password';
+                    toggle.className = isPassword ? 'ph ph-eye-slash toggle-password' : 'ph ph-eye toggle-password';
+                });
+            }
+        }
+
+        setupToggle('togglePassword', 'login-password');
+        setupToggle('toggleSignupPassword', 'signup-password');
+        setupToggle('toggleConfirmPassword', 'signup-confirm');
+        setupToggle('toggleResetPassword', 'reset-password');
+        setupToggle('toggleResetConfirm', 'reset-confirm');
+
+        // ===== Utility =====
+        function showError(id, message) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.textContent = message;
+                el.style.display = 'block';
+            }
+        }
+
+        function hideError(id) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'none';
+        }
+
+        // ===== Sign In Form =====
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Hardcoded test login
+            if (email === 'puppy' && password === 'puppy') {
+                window.location.href = '../SIH2026/index.html';
+                return;
+            }
+
+            const btn = document.querySelector('#loginForm button[type="submit"]');
+            const originalText = btn.innerHTML;
+            
+            try {
+                btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Signing In...';
+                btn.disabled = true;
+                
+                const data = await localApiRequest('/auth/login', 'POST', { email, password });
+                
+                // Store JWT
+                sessionStorage.setItem('jwt_token', data.access_token);
+                
+                // Fetch User Details to determine role redirect
+                const userRes = await fetch(`${API_BASE}/auth/me`, {
+                    headers: { 'Authorization': `Bearer ${data.access_token}` }
+                });
+                
+                if (userRes.ok) {
+                    const userData = await userRes.json();
+                    if (userData.role === 'artisan') window.location.href = '../artisan.html';
+                    else if (userData.role === 'admin') window.location.href = '../admin.html';
+                    else window.location.href = '../SIH2026/index.html';
+                } else {
+                    window.location.href = '../SIH2026/index.html';
+                }
+            } catch (error) {
+                alert(error.message || 'Login failed.');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        // ===== Sign Up Form =====
+        let pendingSignupData = null;
+
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const password = document.getElementById('signup-password').value;
+            const confirm = document.getElementById('signup-confirm').value;
+            const email = document.getElementById('signup-email').value;
+            const btn = document.querySelector('#signupForm button[type="submit"]');
+
+            hideError('signup-error');
+
+            if (password !== confirm) {
+                showError('signup-error', 'Passwords do not match!');
+                return;
+            }
+
+            pendingSignupData = {
+                role: document.querySelector('input[name="role"]:checked').value,
+                name: document.getElementById('signup-name').value,
+                email: email,
+                password: password,
+                phone: document.getElementById('signup-phone').value,
+                dob: document.getElementById('signup-dob').value,
+                address: document.getElementById('signup-address').value,
+            };
+
+            const originalText = btn.innerHTML;
+            try {
+                btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Sending OTP...';
+                btn.disabled = true;
+                await localApiRequest('/auth/register/send-otp', 'POST', { email: email });
+                
+                document.getElementById('demoOtpModal').classList.add('active');
+                document.getElementById('demoOtpInput').value = '';
+                hideError('demo-otp-error');
+            } catch (error) {
+                showError('signup-error', error.message || 'Failed to send OTP.');
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+
+        const demoOtpModal = document.getElementById('demoOtpModal');
+        const closeDemoOtpModal = document.getElementById('closeDemoOtpModal');
+        const btnDemoOtpVerify = document.getElementById('btnDemoOtpVerify');
+
+        if(closeDemoOtpModal) {
+            closeDemoOtpModal.addEventListener('click', () => {
+                demoOtpModal.classList.remove('active');
+            });
+        }
+
+        if(demoOtpModal) {
+            demoOtpModal.addEventListener('click', (e) => {
+                if (e.target === demoOtpModal) {
+                    demoOtpModal.classList.remove('active');
+                }
+            });
+        }
+
+        if(btnDemoOtpVerify) {
+            btnDemoOtpVerify.addEventListener('click', async () => {
+                const otpVal = document.getElementById('demoOtpInput').value;
+                const errorEl = document.getElementById('demo-otp-error');
+                const originalText = btnDemoOtpVerify.innerHTML;
+                
+                if (otpVal.length !== 6) {
+                    errorEl.textContent = 'Please enter a valid 6-digit OTP.';
+                    errorEl.style.display = 'block';
+                    return;
+                }
+
+                try {
+                    btnDemoOtpVerify.innerHTML = 'Verifying...';
+                    btnDemoOtpVerify.disabled = true;
+                    const data = pendingSignupData;
+                    await localApiRequest('/auth/register', 'POST', {
+                        name: data.name,
+                        email: data.email,
+                        phone: data.phone,
+                        role: data.role,
+                        password: data.password,
+                        otp: otpVal
+                    });
+
+                    errorEl.style.display = 'none';
+                    alert('Account created successfully!');
+                    demoOtpModal.classList.remove('active');
+                    document.getElementById('signupForm').reset();
+                    switchTab('signin');
+                } catch (error) {
+                    errorEl.textContent = error.message || 'OTP Verification failed.';
+                    errorEl.style.display = 'block';
+                } finally {
+                    btnDemoOtpVerify.innerHTML = originalText;
+                    btnDemoOtpVerify.disabled = false;
+                }
+            });
+        }
+
+        // ===== Forgot Password Logic =====
+        let currentEmail = '';
+        let otpTimerInterval;
+        let resetToken = '';
+
+        function startOtpTimer(duration) {
+            let timer = duration;
+            const timerDisplay = document.getElementById('otp-timer');
+            const resendLink = document.getElementById('resendOtpLink');
+            
+            if (timerDisplay) timerDisplay.style.display = 'block';
+            if (resendLink) resendLink.style.display = 'none';
+            
+            clearInterval(otpTimerInterval);
+            
+            otpTimerInterval = setInterval(function () {
+                let minutes = parseInt(timer / 60, 10);
+                let seconds = parseInt(timer % 60, 10);
+                
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+                
+                if(timerDisplay) timerDisplay.textContent = "OTP expires in " + minutes + ":" + seconds;
+                
+                if (--timer < 0) {
+                    clearInterval(otpTimerInterval);
+                    if(timerDisplay) timerDisplay.style.display = 'none';
+                    if(resendLink) resendLink.style.display = 'inline-block';
+                }
+            }, 1000);
+        }
+
+        document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideError('forgot-error');
+            const email = document.getElementById('forgot-email').value;
+            const btn = document.getElementById('btnSendOtp');
+            
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Sending...';
+                
+                await localApiRequest('/auth/forgot-password/send-otp', 'POST', { email });
+                currentEmail = email;
+                
+                document.getElementById('forgotStep1').style.display = 'none';
+                document.getElementById('forgotStep2').style.display = 'block';
+                startOtpTimer(300);
+                
+            } catch (err) {
+                showError('forgot-error', err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ph ph-paper-plane-right"></i> Send OTP';
+            }
+        });
+
+        document.getElementById('otpForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideError('otp-error');
+            const otp = document.getElementById('otp-input').value;
+            const btn = document.getElementById('btnVerifyOtp');
+            
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Verifying...';
+                
+                const response = await localApiRequest('/auth/forgot-password/verify-otp', 'POST', { email: currentEmail, otp });
+                resetToken = response.reset_token;
+                
+                clearInterval(otpTimerInterval);
+                document.getElementById('forgotStep2').style.display = 'none';
+                document.getElementById('forgotStep3').style.display = 'block';
+                
+            } catch (err) {
+                showError('otp-error', err.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ph ph-check-circle"></i> Verify OTP';
+            }
+        });
+
+        document.getElementById('resendOtpLink').addEventListener('click', async (e) => {
+            e.preventDefault();
+            const resendLink = e.target;
+            const successEl = document.getElementById('otp-success');
+            hideError('otp-error');
+            
+            try {
+                resendLink.style.pointerEvents = 'none';
+                resendLink.textContent = 'Resending...';
+                
+                await localApiRequest('/auth/forgot-password/send-otp', 'POST', { email: currentEmail });
+                
+                successEl.textContent = 'New OTP sent successfully.';
+                successEl.style.display = 'block';
+                setTimeout(() => successEl.style.display = 'none', 3000);
+                
+                startOtpTimer(300);
+            } catch (err) {
+                showError('otp-error', err.message);
+            } finally {
+                resendLink.style.pointerEvents = 'auto';
+                resendLink.textContent = 'Resend OTP';
+            }
+        });
+
+        document.getElementById('resetForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideError('reset-error');
+            const password = document.getElementById('reset-password').value;
+            const confirm = document.getElementById('reset-confirm').value;
+            const btn = document.getElementById('btnResetPassword');
+            const successMsg = document.getElementById('reset-success');
+            
+            if (password !== confirm) {
+                showError('reset-error', 'Passwords do not match.');
+                return;
+            }
+            
+            try {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="ph ph-spinner ph-spin"></i> Resetting...';
+                
+                await localApiRequest('/auth/reset-password', 'POST', { reset_token: resetToken, new_password: password });
+                
+                btn.style.display = 'none';
+                successMsg.textContent = 'Password reset successfully!';
+                successMsg.style.display = 'block';
+                document.getElementById('resetToLoginContainer').style.display = 'block';
+                
+            } catch (err) {
+                showError('reset-error', err.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="ph ph-key"></i> Reset Password';
+            }
+        });
+
+        // ===== Google Sign-In Modal =====
+        const googleModal = document.getElementById('googleModal');
+        const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
+        const closeGoogleModal = document.getElementById('closeGoogleModal');
+        const btnGoogleNext = document.getElementById('btnGoogleNext');
+
+        if(btnGoogleSignIn) {
+            btnGoogleSignIn.addEventListener('click', () => {
+                googleModal.classList.add('active');
+            });
+        }
+
+        if(closeGoogleModal) {
+            closeGoogleModal.addEventListener('click', () => {
+                googleModal.classList.remove('active');
+            });
+        }
+
+        if(googleModal) {
+            googleModal.addEventListener('click', (e) => {
+                if (e.target === googleModal) {
+                    googleModal.classList.remove('active');
+                }
+            });
+        }
+
+        if(btnGoogleNext) {
+            btnGoogleNext.addEventListener('click', () => {
+                const email = document.getElementById('googleEmail').value;
+                if (email) {
+                    alert('Google Sign-In with: ' + email);
+                    googleModal.classList.remove('active');
+                    window.location.href = '../SIH2026/index.html';
+                }
+            });
+        }
+    </script>
+
+</body>
+
+</html>

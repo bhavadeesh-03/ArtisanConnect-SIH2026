@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArtisanConnect | Buyer Portal</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar glass">
+        <div class="nav-container">
+            <!-- Features Dropdown -->
+            <div style="position: relative; margin-right: 16px;">
+                <button id="features-menu-btn" style="background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; cursor: pointer; color: var(--text-main); font-family: var(--font-sans); font-size: 0.9rem; font-weight: 500; transition: all 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.02)'" onmouseout="this.style.background='transparent'">
+                    <i class="ph ph-list" style="font-size: 1.2rem;"></i> Features
+                </button>
+                <div id="features-dropdown-menu" style="display: none; position: absolute; top: 100%; left: 0; margin-top: 8px; background: white; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-lg); width: 280px; z-index: 1000; flex-direction: column; overflow: hidden;">
+                    <div style="padding: 12px 16px; background: rgba(0,0,0,0.02); border-bottom: 1px solid var(--border); font-weight: 600; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Website Features</div>
+                    <a href="#/" class="dropdown-item" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); font-size: 0.95rem; border-bottom: 1px solid rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.03)'" onmouseout="this.style.background='transparent'"><i class="ph-fill ph-storefront" style="color: var(--primary); font-size: 1.2rem;"></i> Home & Marketplace</a>
+                    <a href="#/b2b" class="dropdown-item" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); font-size: 0.95rem; border-bottom: 1px solid rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.03)'" onmouseout="this.style.background='transparent'"><i class="ph-fill ph-buildings" style="color: var(--primary); font-size: 1.2rem;"></i> B2B Bulk Ordering</a>
+                    <a href="#/deals" class="dropdown-item" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); font-size: 0.95rem; border-bottom: 1px solid rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.03)'" onmouseout="this.style.background='transparent'"><i class="ph-fill ph-tag" style="color: #FF9933; font-size: 1.2rem;"></i> âš¡ Monthly Deals & Sales</a>
+                    <a href="#/festive" class="dropdown-item" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); font-size: 0.95rem; border-bottom: 1px solid rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.03)'" onmouseout="this.style.background='transparent'"><i class="ph-fill ph-fire" style="color: #FF9933; font-size: 1.2rem;"></i> ðŸª” Festive Handcrafts</a>
+                    <a href="#/verify" class="dropdown-item" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); font-size: 0.95rem; border-bottom: 1px solid rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.03)'" onmouseout="this.style.background='transparent'"><i class="ph-fill ph-shield-check" style="color: var(--success); font-size: 1.2rem;"></i> Authenticity Verification</a>
+                    <a href="#/search" class="dropdown-item" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); font-size: 0.95rem; border-bottom: 1px solid rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.03)'" onmouseout="this.style.background='transparent'"><i class="ph-fill ph-magnifying-glass" style="color: var(--primary); font-size: 1.2rem;"></i> Smart Product Search</a>
+                    <a href="#/wishlist" class="dropdown-item" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); font-size: 0.95rem; border-bottom: 1px solid rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.03)'" onmouseout="this.style.background='transparent'"><i class="ph-fill ph-heart" style="color: #ef4444; font-size: 1.2rem;"></i> Saved Wishlist</a>
+                    <a href="#/cart" class="dropdown-item" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); font-size: 0.95rem; border-bottom: 1px solid rgba(0,0,0,0.05); transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.03)'" onmouseout="this.style.background='transparent'"><i class="ph-fill ph-shopping-cart" style="color: var(--primary); font-size: 1.2rem;"></i> Shopping Cart</a>
+                    <a href="#/dashboard" class="dropdown-item" style="padding: 12px 16px; display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-main); font-size: 0.95rem; transition: background 0.2s;" onmouseover="this.style.background='rgba(0,0,0,0.03)'" onmouseout="this.style.background='transparent'"><i class="ph-fill ph-user-circle" style="color: var(--primary); font-size: 1.2rem;"></i> User Dashboard</a>
+                </div>
+            </div>
+
+            <a href="#/" class="brand" data-link>
+                <img src="assets/logo-bg.jpg" alt="ArtisanConnect Logo" style="height: 36px; width: 36px; border-radius: 50%; object-fit: cover; box-shadow: var(--shadow-sm);">
+                <span>ArtisanConnect</span>
+            </a>
+            
+            <div class="nav-search">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" placeholder="Search handmade products..." id="global-search">
+            </div>
+
+            <!-- Language Selector -->
+            <div class="lang-selector" id="lang-selector">
+                <button class="lang-toggle" id="lang-toggle" aria-label="Select Language">
+                    <i class="ph ph-globe"></i>
+                    <span id="current-lang-label">EN</span>
+                    <i class="ph ph-caret-down" style="font-size: 0.75rem;"></i>
+                </button>
+                <div class="lang-dropdown" id="lang-dropdown"></div>
+            </div>
+            
+            <div class="nav-links">
+                <a href="#/deals" class="nav-item" data-link style="font-size: 0.92rem;"><i class="ph ph-tag" style="color: #FF9933;"></i> Deals</a>
+                <a href="#/festive" class="nav-item" data-link style="font-size: 0.92rem;"><i class="ph ph-fire" style="color: #FF9933;"></i> Festive</a>
+                <a href="#/b2b" class="nav-item" data-link><i class="ph ph-buildings"></i> B2B</a>
+                <a href="#/wishlist" class="nav-item" data-link><i class="ph ph-heart"></i></a>
+                <a href="#/cart" class="nav-item" data-link>
+                    <i class="ph ph-shopping-cart"></i>
+                    <span class="badge" id="cart-count">0</span>
+                </a>
+                <a href="#/dashboard" class="nav-item" data-link><i class="ph ph-user-circle"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mega Menu Product Categories Bar -->
+    <div class="mega-menu-bar" id="mega-menu-bar">
+        <div class="mega-menu-container">
+
+            <!-- Paintings & Art -->
+            <div class="mega-menu-item">
+                <a href="#/search?cat=paintings" class="mega-menu-link">
+                    Paintings <i class="ph ph-caret-down"></i>
+                </a>
+                <div class="mega-dropdown">
+                    <div class="mega-dropdown-inner">
+                        <div class="mega-col">
+                            <h4>By Style</h4>
+                            <a href="#/search?cat=paintings">Madhubani Paintings</a>
+                            <a href="#/search?cat=paintings" style="color: #ea580c;">Warli Art</a>
+                            <a href="#/search?cat=paintings&subcat=pattachitra">Pattachitra</a>
+                            <a href="#/search?cat=paintings&subcat=tanjore">Tanjore Paintings</a>
+                            <a href="#/search?cat=paintings&subcat=pattachitra">Miniature Paintings</a>
+                            <a href="#/search?cat=paintings&subcat=folk-art">Kalamkari</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>By Medium</h4>
+                            <a href="#/search?cat=paintings&subcat=modern-canvas">Canvas Art</a>
+                            <a href="#/search?cat=paintings">Oil Paintings</a>
+                            <a href="#/search?cat=paintings">Watercolor Art</a>
+                            <a href="#/search?cat=paintings">Silk Paintings</a>
+                            <a href="#/search?cat=paintings&subcat=folk-art">Folk Art</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>Wall Art</h4>
+                            <a href="#/search?cat=paintings&subcat=modern-canvas">Abstract Art</a>
+                            <a href="#/search?cat=paintings">Nature Paintings</a>
+                            <a href="#/search?cat=paintings&subcat=tanjore">Religious Art</a>
+                            <a href="#/search?cat=paintings&subcat=modern-canvas">Modern Art</a>
+                            <a href="#/search?cat=paintings&subcat=folk-art">Tribal Art</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Textiles -->
+            <div class="mega-menu-item">
+                <a href="#/search?cat=handloom" class="mega-menu-link">
+                    Textiles & Handloom <i class="ph ph-caret-down"></i>
+                </a>
+                <div class="mega-dropdown">
+                    <div class="mega-dropdown-inner">
+                        <div class="mega-col">
+                            <h4>Sarees</h4>
+                            <a href="#/search?q=banarasi+saree">Banarasi Sarees</a>
+                            <a href="#/search?q=kanjivaram+saree">Kanjivaram Sarees</a>
+                            <a href="#/search?q=chanderi+saree">Chanderi Sarees</a>
+                            <a href="#/search?q=ikat+saree">Ikat Sarees</a>
+                            <a href="#/search?q=tussar+silk">Tussar Silk</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>Fabrics & Textiles</h4>
+                            <a href="#/search?q=block+print+fabric">Block Print Fabrics</a>
+                            <a href="#/search?q=handwoven+cotton">Handwoven Cotton</a>
+                            <a href="#/search?q=khadi">Khadi</a>
+                            <a href="#/search?q=ajrakh">Ajrakh</a>
+                            <a href="#/search?q=batik">Batik</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>Shawls & Stoles</h4>
+                            <a href="#/search?q=pashmina+shawl">Pashmina Shawls</a>
+                            <a href="#/search?q=wool+shawl">Wool Shawls</a>
+                            <a href="#/search?q=silk+stole">Silk Stoles</a>
+                            <a href="#/search?q=embroidered+shawl">Embroidered Shawls</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>Embroidery</h4>
+                            <a href="#/search?q=chikankari">Chikankari</a>
+                            <a href="#/search?q=phulkari">Phulkari</a>
+                            <a href="#/search?q=kantha">Kantha</a>
+                            <a href="#/search?q=zardozi">Zardozi</a>
+                            <a href="#/search?q=mirror+work">Mirror Work</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jewellery -->
+            <div class="mega-menu-item">
+                <a href="#/search?cat=jewellery" class="mega-menu-link">
+                    Jewellery <i class="ph ph-caret-down"></i>
+                </a>
+                <div class="mega-dropdown">
+                    <div class="mega-dropdown-inner">
+                        <div class="mega-col">
+                            <h4>Necklaces</h4>
+                            <a href="#/search?q=silver+necklace">Silver Necklaces</a>
+                            <a href="#/search?q=tribal+necklace">Tribal Necklaces</a>
+                            <a href="#/search?q=beaded+necklace">Beaded Necklaces</a>
+                            <a href="#/search?q=temple+jewellery">Temple Jewellery</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>Earrings</h4>
+                            <a href="#/search?q=jhumka+earrings">Jhumka Earrings</a>
+                            <a href="#/search?q=studs">Stud Earrings</a>
+                            <a href="#/search?q=filigree+earrings">Filigree Earrings</a>
+                            <a href="#/search?q=dhokra+earrings">Dhokra Earrings</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>Bracelets & Bangles</h4>
+                            <a href="#/search?q=lac+bangles">Lac Bangles</a>
+                            <a href="#/search?q=brass+bracelet">Brass Bracelets</a>
+                            <a href="#/search?q=silver+bangle">Silver Bangles</a>
+                            <a href="#/search?q=thread+bracelet">Thread Bracelets</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>By Craft</h4>
+                            <a href="#/search?q=meenakari+jewellery">Meenakari</a>
+                            <a href="#/search?q=kundan+jewellery">Kundan</a>
+                            <a href="#/search?q=dhokra+jewellery">Dhokra</a>
+                            <a href="#/search?q=filigree+jewellery">Filigree</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pottery -->
+            <div class="mega-menu-item">
+                <a href="#/search?cat=pottery" class="mega-menu-link">
+                    Pottery & Ceramics <i class="ph ph-caret-down"></i>
+                </a>
+                <div class="mega-dropdown">
+                    <div class="mega-dropdown-inner">
+                        <div class="mega-col">
+                            <h4>Terracotta</h4>
+                            <a href="#/search?q=terracotta+pots">Terracotta Pots</a>
+                            <a href="#/search?q=terracotta+vase">Terracotta Vases</a>
+                            <a href="#/search?q=terracotta+figurines">Terracotta Figurines</a>
+                            <a href="#/search?q=terracotta+planters">Terracotta Planters</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>Blue Pottery</h4>
+                            <a href="#/search?q=blue+pottery+plates">Decorative Plates</a>
+                            <a href="#/search?q=blue+pottery+tiles">Tiles</a>
+                            <a href="#/search?q=blue+pottery+bowls">Bowls & Sets</a>
+                            <a href="#/search?q=blue+pottery+vase">Flower Vases</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>Ceramic Ware</h4>
+                            <a href="#/search?q=ceramic+mugs">Ceramic Mugs</a>
+                            <a href="#/search?q=dinner+set">Dinner Sets</a>
+                            <a href="#/search?q=serving+bowls">Serving Bowls</a>
+                            <a href="#/search?q=ceramic+planters">Ceramic Planters</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gifts -->
+            <div class="mega-menu-item">
+                <a href="#/search?q=gifts" class="mega-menu-link">
+                    Gifts <i class="ph ph-caret-down"></i>
+                </a>
+                <div class="mega-dropdown">
+                    <div class="mega-dropdown-inner">
+                        <div class="mega-col">
+                            <h4>By Occasion</h4>
+                            <a href="#/search?q=wedding+gift">Wedding Gifts</a>
+                            <a href="#/search?q=birthday+gift">Birthday Gifts</a>
+                            <a href="#/search?q=housewarming+gift">Housewarming Gifts</a>
+                            <a href="#/search?q=festive+gift">Festive Gifts</a>
+                            <a href="#/search?q=anniversary+gift">Anniversary Gifts</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>Gift Sets</h4>
+                            <a href="#/search?q=gift+hamper">Gift Hampers</a>
+                            <a href="#/search?q=gift+box">Curated Gift Boxes</a>
+                            <a href="#/search?q=combo+set">Combo Sets</a>
+                            <a href="#/search?q=customized+gift">Customized Gifts</a>
+                        </div>
+                        <div class="mega-col">
+                            <h4>Corporate Gifts</h4>
+                            <a href="#/search?q=corporate+gift">Bulk Corporate Gifts</a>
+                            <a href="#/search?q=branded+gifts">Branded Gifts</a>
+                            <a href="#/search?q=premium+gifts">Premium Gifts</a>
+                            <a href="#/search?q=eco+friendly+gifts">Eco-Friendly Gifts</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area where views will be injected -->
+    <main id="app" class="fade-in">
+        <!-- Content gets rendered here by app.js -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="brand">
+                    <img src="assets/logo-bg.jpg" alt="ArtisanConnect Logo" style="height: 36px; width: 36px; border-radius: 50%; object-fit: cover; box-shadow: var(--shadow-sm);">
+                    <span>ArtisanConnect</span>
+                </div>
+                <p id="footer-tagline">Empowering marginalized artisans through direct market linkage.</p>
+            </div>
+            <div class="footer-links">
+                <div class="link-group">
+                    <h4 id="footer-shop">Shop</h4>
+                    <a href="#/search?cat=handloom" id="footer-handloom">Handloom</a>
+                    <a href="#/search?cat=pottery" id="footer-pottery">Pottery</a>
+                    <a href="#/search?cat=woodcraft" id="footer-woodcraft">Woodcraft</a>
+                    <a href="#/deals">âš¡ Monthly Deals & Sales</a>
+                    <a href="#/festive">ðŸª” Festive Handcrafts</a>
+                </div>
+                <div class="link-group">
+                    <h4 id="footer-business">Business</h4>
+                    <a href="#/b2b" id="footer-bulk">Bulk Ordering</a>
+                    <a href="#/b2b-rfq" id="footer-rfq">Request Quotation</a>
+                    <a href="#/verify" id="footer-verify">Verify Authenticity</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p id="footer-copyright">&copy; 2026 ArtisanConnect. SIH Project.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('features-menu-btn');
+            const menu = document.getElementById('features-dropdown-menu');
+            if(btn && menu) {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    menu.style.display = menu.style.display === 'none' || menu.style.display === '' ? 'flex' : 'none';
+                });
+                document.addEventListener('click', (e) => {
+                    if (!menu.contains(e.target) && !btn.contains(e.target)) {
+                        menu.style.display = 'none';
+                    }
+                });
+                menu.querySelectorAll('.dropdown-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        menu.style.display = 'none';
+                    });
+                });
+            }
+        });
+    </script>
+    <script src="../assets/certificate_config.js"></script>
+    <script src="../assets/profile_helper.js"></script>
+    <script type="module" src="js/data.js"></script>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
+
